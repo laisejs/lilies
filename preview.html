@@ -8,6 +8,7 @@
   <meta name="description" content="Explore filmes, séries e livros sáficos, guarde seus favoritos e compartilhe histórias no Lilies.">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="icons.js"></script>
+  <script defer src="install.js"></script>
   <link rel="icon" type="image/svg+xml" href="assets/lily-mark.svg">
   <link rel="apple-touch-icon" href="assets/lily-icon-192.png">
   <link rel="stylesheet" href="style.css">
@@ -22,22 +23,17 @@
 <div id="auth-section">
     <div class="split-visual auth-image-side">
         <div class="visual-content">
-            <span class="auth-eyebrow">UM UNIVERSO DE HISTÓRIAS</span><h1>Histórias que<br><em>florescem.</em></h1>
-            <p>Filmes, séries e livros que merecem ser lembrados. Descubra histórias, organize sua coleção e compartilhe descobertas.</p>
+            <h1>LILIES</h1>
+            <p>Seu acervo de conteúdo sáfico.</p>
         </div>
-        <div style="opacity: 0.5; font-size: 0.8rem;">LILIES © 2026 · SEU ESPAÇO DE DESCOBERTA</div>
     </div>
 
     <div class="split-form">
         <div id="login-form-container" class="form-container">
-            <div class="logo-mobile">
-                <img src="assets/lily-mark.svg" alt="Flor do Lilies"> 
-                <span>LILIES</span>
-            </div>
 
             <div class="form-header">
-                <h2>Acesse sua conta</h2>
-                <p>Entre com seus dados de acesso</p>
+                <h2>Entrar</h2>
+                
             </div>
 
             <div class="input-group">
@@ -68,14 +64,10 @@
         </div>
 
         <div id="register-form-container" class="form-container" style="display: none;">
-            <div class="logo-mobile">
-                <img src="assets/lily-mark.svg" alt="Flor do Lilies"> 
-                <span>LILIES</span>
-            </div>
 
             <div class="form-header">
-                <h2>Criar Conta</h2>
-                <p>Junte-se à nós!</p>
+                <h2>Criar conta</h2>
+                
             </div>
 
             <div class="input-group">
@@ -128,10 +120,10 @@
       <h2 class="profile-name" id="profile-name-element" contenteditable="true" spellcheck="false" role="textbox" aria-label="Seu apelido">NOME</h2>
     </div>
 <nav class="menu-nav">
-      <button class="menu-nav-button" id="show-amigos-btn"><i data-lucide="users" class="menu-icon"></i> Social</button>
-    <button class="menu-nav-button" id="btn-instalar-app" style="display: none; background: var(--cor-principal); color: white;">
-          <i data-lucide="download" class="menu-icon"></i> Instalar App
+    <button class="menu-nav-button" id="btn-instalar-app" type="button" hidden>
+          <i data-lucide="download" class="menu-icon"></i> <span class="install-label">Instalar app</span>
       </button>
+      <button class="menu-nav-button" id="show-amigos-btn"><i data-lucide="users" class="menu-icon"></i> Social</button>
       <button class="menu-nav-button" id="show-favorites-btn"><i data-lucide="heart" class="menu-icon"></i> Favoritos</button>
       <button class="menu-nav-button" id="show-watched-btn"><i data-lucide="play" class="menu-icon"></i> Assistidos</button>
       <button class="menu-nav-button" id="show-lidos-btn"><i data-lucide="book-marked" class="menu-icon"></i> Lidos</button>
@@ -145,6 +137,19 @@
         </div>
   </aside>
 
+
+  <dialog id="ios-install-guide" aria-labelledby="ios-install-title">
+    <form method="dialog">
+      <div class="install-guide-heading"><h2 id="ios-install-title">Instalar no iPhone ou iPad</h2><button class="install-guide-close" aria-label="Fechar" value="close">×</button></div>
+      <p>Abra o Lilies no Safari e siga estes passos:</p>
+      <ol class="install-guide-steps">
+        <li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3"/></svg></span><div><strong>Compartilhar</strong><small>Toque no ícone de compartilhar. Se necessário, abra primeiro o menu da página.</small></div></li>
+        <li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/></svg></span><div><strong>Adicionar à Tela de Início</strong><small>Procure essa opção na lista de ações.</small></div></li>
+        <li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Adicionar</strong><small>Se aparecer “Abrir como App da Web”, ative. Depois abra o ícone Lilies na tela de início.</small></div></li>
+      </ol>
+      <button class="install-guide-done" value="close">Entendi</button>
+    </form>
+  </dialog>
   <div id="modal-settings-bg" class="admin-modal-overlay" style="display: none;">
       <div class="admin-modal-content minimalist" style="max-width: 400px; padding: 35px 30px;">
           <button id="settings-close" class="admin-close-btn">×</button>

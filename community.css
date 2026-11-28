@@ -46,3 +46,22 @@ html[data-font-size]:not([data-font-size=medium]) .section-title{font-size:calc(
 
 /* V4: navegação social compacta e status de notificações. */
 .social-nav.social-header{align-items:center;justify-content:flex-start;gap:7px;margin:0 0 22px}.social-nav [data-social=refresh]{margin-left:auto}.push-status{font-size:.78rem;line-height:1.5;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}@media(max-width:540px){.social-nav.social-header{gap:5px}.social-nav [data-social=refresh]{margin-left:0}}
+
+/* Pull-to-refresh da comunidade. */
+html:has(#filmes-display-area.community-root){overscroll-behavior-y:none}
+.social-pull-indicator{position:fixed;z-index:1800;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;display:flex;gap:9px;align-items:center;max-width:calc(100vw - 24px);padding:10px 15px;background:var(--surface);color:var(--ink);border:1px solid var(--stroke);border-radius:30px;box-shadow:var(--shadow);font-size:12px;opacity:0;visibility:hidden;transform:translate(-50%,-12px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.social-pull-indicator.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.social-pull-wheel{width:21px;height:21px;flex:0 0 21px;border-radius:50%;border:2px solid var(--stroke-strong);border-top-color:var(--accent);border-right-color:var(--accent);transform:rotate(var(--pull-angle,0deg))}
+.social-pull-indicator.loading .social-pull-wheel{animation:social-pull-spin .75s linear infinite}
+@keyframes social-pull-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.social-pull-indicator{transition:none}}
+
+/* V6.2 — Paleta ampliada, com seleção visível e contraste legível. */
+.theme-swatches{display:flex;flex-wrap:wrap;gap:9px;padding:4px 2px;}
+.theme-swatches button{position:relative;flex:0 0 36px;width:36px;height:36px;cursor:pointer;}
+.theme-swatches button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px;}
+.theme-swatches button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px;}
+.directory-banner{background:linear-gradient(135deg,var(--profile-accent),var(--profile-shade,#172c22));}
+.profile-banner{background:linear-gradient(120deg,var(--profile-accent),var(--profile-shade,#142d22));}
+.profile-tabs .social-btn.active{color:var(--profile-on-accent,#fff);}
+.profile-page .social-eyebrow{color:color-mix(in srgb,var(--ink) 75%,var(--profile-accent));}

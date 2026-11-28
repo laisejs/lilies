@@ -11,3 +11,19 @@ Não utilize Cloud Functions pagas nem faça upload de credenciais privadas.
 O projeto usa package.json e netlify.toml na raiz; o build gera public/.
 Não é necessário instalar Python. Node.js 22 é necessário se quiser rodar
 npm test ou npm run build localmente; Netlify executa o build na nuvem.
+
+V6.1 — Atualização visual e de interação:
+- Login simplificado.
+- Instalação no topo do menu; guia no iOS/iPadOS. O botão some quando
+  o aplicativo é aberto em modo standalone. No Safari normal, ele pode
+  continuar aparecendo, pois o iOS não informa se o app está instalado.
+- Social: puxe para baixo no topo da página, solte para atualizar.
+  Rascunhos não são descartados por esse gesto. No computador use F5.
+- Acesse seu próprio perfil pelo primeiro cartão da aba Comunidade.
+- Nenhuma mudança nas regras, nas credenciais ou nas funções Netlify.
+- Para atualizar a V6 existente, substitua os arquivos do pacote de
+  atualização na raiz do repositório, preservando as outras pastas.
+  A Netlify gera a pasta public automaticamente. Faça um único deploy.
+
+V6.2 — Sete novas cores de perfil; as seis anteriores permanecem.
+As alterações são locais ao perfil e não exigem novas regras ou credenciais.

@@ -2637,21 +2637,7 @@ function initChatListener() {
       }
     }); // FECHA O onAuthStateChanged
 
-// Instalação opcional do PWA, sem interferir no histórico do navegador.
-    let promptDeInstalacao = null;
-    const btnInstalar = document.getElementById('btn-instalar-app');
-    window.addEventListener('beforeinstallprompt', event => {
-      event.preventDefault(); promptDeInstalacao = event;
-      if (btnInstalar) btnInstalar.style.display = 'flex';
-      refreshIcons();
-    });
-    btnInstalar?.addEventListener('click', async () => {
-      if (!promptDeInstalacao) return;
-      promptDeInstalacao.prompt();
-      await promptDeInstalacao.userChoice;
-      promptDeInstalacao = null;
-      btnInstalar.style.display = 'none';
-    });
+// Instalação PWA gerenciada por install.js.
 
     // Comando que desenha os ícones na tela!
 // --- LÓGICA DO OLHINHO DA SENHA ---

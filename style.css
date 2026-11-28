@@ -629,3 +629,23 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
 #notification-panel[hidden],#notification-count[hidden]{display:none!important}.notice-head{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--stroke)}.notice-head strong{font-size:18px}.notice-head small,.notice-item small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.notice-head button,.notice-actions button{border:0;background:none;color:var(--accent);font-weight:700;padding:8px;cursor:pointer}.notice-head button svg,.notice-actions svg{width:16px;height:16px;vertical-align:middle}.notice-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--stroke)}.notice-item.unread{background:var(--surface-2)}.notice-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:var(--stroke)}.notice-item.unread .notice-dot{background:var(--accent)}.notice-item strong{font-size:13px;font-weight:600}.notice-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px;padding:8px}.notice-actions button{font-size:11px}.notice-empty{padding:24px 16px;color:var(--muted);font-size:13px;text-align:center}#notification-list{overflow:auto;min-height:70px;max-height:360px}.push-test{margin-top:10px;width:100%}#modal-settings-bg .admin-modal-content{max-height:90dvh;overflow:auto}
 @media(max-width:768px){#notification-bell{width:32px;height:34px;border-radius:9px}#notification-bell svg{width:18px;height:18px}#notification-panel{top:62px;right:12px;max-height:calc(100dvh - 78px)}}
 @media(max-width:360px){.header-right{gap:2px}#notification-bell,#search-toggle,#hamburger-menu,.header-right .floating-add-btn,.header-right .floating-chat-btn{width:29px}.brand-lockup img{width:29px;height:29px}.brand-type strong{font-size:18px}}
+
+/* V6.1 — login e instalação */
+.split-visual::after{display:none}
+.visual-content h1{font-family:var(--font-head);font-size:clamp(64px,9vw,130px);letter-spacing:.025em;line-height:1;margin:0 0 14px;font-weight:700}
+.visual-content p{margin:0;font-size:clamp(15px,1.5vw,20px);line-height:1.5}
+#btn-instalar-app[hidden]{display:none!important}
+#btn-instalar-app{background:var(--accent);color:var(--accent-contrast);border-color:transparent;margin-bottom:4px}
+#btn-instalar-app svg{color:currentColor}
+#btn-instalar-app .install-label{margin:0}
+#ios-install-guide{color:var(--ink);background:var(--surface);border:1px solid var(--stroke);border-radius:20px;padding:24px;width:min(430px,calc(100vw - 28px));max-height:85dvh;overflow:auto;box-shadow:var(--shadow-lg)}
+#ios-install-guide::backdrop{background:rgba(11,28,19,.65)}
+.install-guide-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.install-guide-heading h2{font-size:22px;margin:0}
+.install-guide-close{border:0;background:var(--surface-2);color:var(--ink);border-radius:10px;min-width:36px;min-height:36px;font-size:24px}
+.install-guide-steps{list-style:none;margin:20px 0;padding:0;display:grid;gap:14px}
+.install-guide-steps li{display:flex;gap:12px;align-items:flex-start}
+.install-guide-steps li>span{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;background:var(--surface-2);color:var(--accent);border-radius:10px}
+.install-guide-steps small{display:block;color:var(--muted);line-height:1.5;margin-top:3px}
+.install-guide-done{width:100%;border:0;background:var(--accent);color:var(--accent-contrast);border-radius:10px;padding:12px;font-weight:700}
+@media(max-width:768px){.split-visual{min-height:180px;justify-content:center}.visual-content{display:block!important}.visual-content h1{font-size:58px;margin:0 0 8px}.visual-content p{font-size:15px}.split-form{min-height:0;padding-top:34px}.form-header{margin-bottom:25px}}
