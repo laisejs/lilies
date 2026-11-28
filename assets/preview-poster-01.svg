@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#234f46"/><stop offset="1" stop-color="#d5a77d"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ece2c2" stop-opacity=".3"/><stop offset="1" stop-color="#ece2c2" stop-opacity="0"/></linearGradient></defs>
+<rect width="400" height="600" fill="url(#a)"/>
+<circle cx="330" cy="70" r="135" stroke="#ece2c2" stroke-opacity=".33" stroke-width="1" fill="none"/>
+<circle cx="330" cy="70" r="99" stroke="#ece2c2" stroke-opacity=".24" stroke-width="1" fill="none"/>
+<path d="M0 390C100 230 260 325 400 150V600H0Z" fill="url(#b)"/>
+<ellipse cx="185" cy="238" rx="73" ry="103" fill="#ece2c2" fill-opacity=".37"/>
+<path d="M145 290Q174 320 223 286Q318 355 300 478L50 478Q65 347 145 290Z" fill="#234f46" fill-opacity=".58"/>
+<path d="M0 462C110 405 223 439 400 386V600H0Z" fill="#234f46" fill-opacity=".68"/>
+<line x1="38" y1="515" x2="362" y2="515" stroke="#ece2c2" stroke-opacity=".5"/>
+<text x="40" y="542" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#ece2c2">lilies.</text>
+<text x="361" y="540" text-anchor="end" font-family="Arial,sans-serif" font-size="11" letter-spacing="3" fill="#ece2c2" fill-opacity=".95">SELEÇÃO</text>
+</svg>

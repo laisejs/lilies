@@ -1,0 +1,113 @@
+LILIES STUDIO V6 — NOTIFICAÇÕES COM FCM + NETLIFY
+================================================
+O Firebase continua no plano Spark. Não execute firebase deploy --only functions.
+O envio FCM é gratuito; a Netlify Free tem limites de uso e os acessos ao
+Firestore também consomem a cota Spark. Não habilite recarga automática nem
+migração de plano se deseja permanecer sem cobrança. Ao esgotar a cota, os
+avisos podem parar. Consulte o painel de uso dos dois serviços.
+
+1. TESTE VISUAL SEM PUBLICAR
+Abra preview.html com Live Server. O sino fica ao lado do hambúrguer, tem
+histórico ilustrativo, contador, ações de marcar como lidas e limpar e configurações.
+O botão de teste na prévia simula um aviso, sem acesso ao Firebase real.
+
+2. REGRAS DO FIRESTORE
+Faça backup das regras atuais. No Firebase Console > Firestore > Regras,
+integre o arquivo regras-push.txt. Substitua o bloco de inscrições da V4 e
+mantenha as regras antigas de catálogo, chat, perfis, posts, clube etc.
+Se não tiver instalado as regras de push da V4, adicione o bloco novo.
+Atualize também a condição allow create das sugestões conforme o arquivo.
+A referência regras-v6-exemplo.txt não é a cópia das suas regras reais:
+preserve os UIDs administrativos e as demais restrições já configuradas.
+Não publique regras duplicadas ou um allow write genérico. Sugestões antigas
+sem sugeridoUid não permitem identificar com segurança a conta destinatária;
+elas ainda podem ser aprovadas, mas não recebem aviso pessoal.
+
+3. NETLIFY (PLANO FREE, SEM FIREBASE BLAZE)
+Use o responsável autorizado pelo projeto para criar/configurar o serviço.
+Recomendação: conectar um repositório Git privado com os arquivos do ZIP
+extraídos (a raiz deve conter netlify.toml, package.json e index.html).
+Na Netlify, escolha Add new project > Import an existing project, selecione
+o repositório e confirme as configurações que vêm do netlify.toml:
+  Build command: npm run build
+  Publish directory: public
+  Functions directory: netlify/functions
+O build copia apenas os arquivos públicos para public/; manuais, regras,
+testes e código do servidor não vão para a área pública. O deploy por
+arrastar a pasta estática não é suficiente para publicar a função.
+
+4. CREDENCIAIS NO SERVIDOR (NUNCA NO SITE)
+No Firebase Console > Configurações do projeto > Contas de serviço,
+o administrador deve gerar uma chave privada de conta de serviço, ou
+usar uma conta dedicada autorizada para Auth, Firestore e envio FCM.
+Preferencialmente, use as permissões mínimas necessárias. Guarde o JSON
+fora da pasta do site e fora do Git. Não envie o JSON por chat.
+Na Netlify > Project configuration > Environment variables:
+  FIREBASE_SERVICE_ACCOUNT = conteúdo integral do JSON (incluindo private_key)
+  LILIES_ADMIN_UIDS = UID da admin,UID da segunda admin (se houver)
+Os UIDs estão em Firebase Authentication > Users; não são senhas.
+Marque a credencial como secreta, quando disponível. Não use prefixo público
+nem inclua a variável em netlify.toml. O servidor aceita somente o projeto
+saficos-b5494 e exige token de login Firebase válido para cada envio.
+A conta de serviço precisa de acesso aos documentos e ao FCM HTTP v1.
+Se a criação de chaves estiver bloqueada, peça orientação ao administrador
+em vez de desativar políticas de segurança.
+Após definir as variáveis, faça um novo deploy. Não publique Cloud Functions.
+
+5. ABRA O ENDEREÇO HTTPS DA NETLIFY
+No Firebase Console > Authentication > Settings > Authorized domains,
+adicione o domínio Netlify (exemplo: seu-projeto.netlify.app), se necessário.
+Confira também Cloud Messaging > Web Push certificates: a chave pública
+VAPID usada em app.js deve corresponder à chave do projeto. A API FCM HTTP v1
+e FCM Registration API devem estar habilitadas.
+O endpoint de envio usa /.netlify/functions/notify no MESMO domínio do site.
+Se já usa GitHub Pages ou outra hospedagem, use a versão hospedada na Netlify
+para este fluxo; não basta copiar os arquivos estáticos para outro domínio.
+Se já havia uma função antiga de push publicada, desative apenas o mecanismo
+antigo de envio duplicado, após confirmar que não é usado por outra aplicação.
+
+6. TESTE REAL
+Entre na sua conta pelo endereço HTTPS da Netlify. Sino > Configurações.
+Ative uma opção e autorize o navegador. Use Enviar notificação de teste.
+O status de envio indica aceitação pelo FCM, não garante entrega no aparelho.
+Teste com o site aberto e depois fechado: outro aparelho/conta deve executar
+uma ação no Lilies (por exemplo uma mensagem do chat). No Android, confira
+as permissões do Chrome e do sistema. No iOS 16.4+, instale na tela de início
+pelo Safari e abra pelo ícone instalado antes de autorizar. O sistema pode
+adiar avisos ou bloqueá-los por economia de bateria, modo foco ou políticas.
+Cada aparelho/domínio precisa de sua própria autorização.
+
+7. LIMITES E COMPORTAMENTO
+- 9 categorias opt-in por aparelho; inscrições de V4 são migradas ao entrar.
+- O servidor verifica a existência e autoria do evento, deriva o destinatário
+  do banco e exige autorização administrativa para catálogo/clube/aprovação.
+- Não inclui nome de usuário, título, conteúdo de chat ou URL na tela bloqueada.
+- O histórico do sino guarda até 50 avisos recebidos por conta neste navegador,
+  usando IndexedDB. Não é sincronizado e não lista eventos não entregues.
+- Envio por evento é iniciado pelo cliente após gravar no banco; não é um
+  gatilho do Firestore. Escritas externas, falhas de rede ou fechar a página
+  imediatamente podem não gerar aviso. Não há fila de reenvio durável.
+- A função limita eventos aceitos a 100/dia no projeto e 35/dia por conta,
+  lê até 200 inscrições por evento e aplica intervalos de 15–120 segundos
+  por categoria/destinatário. Esses limites não garantem cota gratuita:
+  o restante do site e tentativas rejeitadas também consomem recursos.
+- A aprovação de sugestão depende do UID gravado e da confirmação recente
+  de uma obra correspondente. A função envia antes de excluir a sugestão.
+- Alertas de clube são gerais por opção ativada; não filtram por episódio.
+- Se uma conta revogar permissão ou desativar todas as opções, o cliente
+  remove a inscrição ao entrar ou ao alterar a configuração. Tokens inválidos
+  são removidos pelo backend; inscrições com mais de 90 dias são ignoradas.
+- As preferências são individuais; o dispositivo não recebe o próprio evento.
+- As regras de perfil público herdadas da V5 precisam de revisão se houver
+  outros campos privados nos documentos de usuários. Tokens novos ficam em
+  subcoleção privada. Não amplie as permissões para corrigir erros.
+
+8. DIAGNÓSTICO
+Se o teste retornar 401, confira o login. 403: confira os UIDs administrativos
+ou a autoria. 503: veja Netlify > Functions > notify > Logs e confira a conta
+ de serviço, APIs e cotas. Erro no registro do aparelho: veja as regras V6,
+HTTPS, permissão e chave VAPID. Nunca publique a chave privada ou os tokens.
+
+TESTES LOCAIS: npm test executa 5 testes simulados do motor de envio.
+O deploy real, as regras publicadas e a entrega FCM devem ser verificados
+no projeto do usuário. Não foram utilizadas credenciais reais nesta versão.

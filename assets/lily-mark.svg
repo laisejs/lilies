@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Flor do Lilies">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3c7859"/><stop offset="1" stop-color="#193e2b"/></linearGradient></defs>
+<rect width="160" height="160" rx="38" fill="url(#g)"/>
+<g fill="#ddf2dc" opacity=".96"><path d="M80 80C70 64 60 44 80 25c20 19 10 39 0 55Z"/><path d="M80 80c-19-1-42-9-46-34 27-3 40 14 46 34Z"/><path d="M80 80c19-1 42-9 46-34-27-3-40 14-46 34Z"/><path d="M80 80c-18 10-40 28-31 51 23-6 29-25 31-51Z"/><path d="M80 80c18 10 40 28 31 51-23-6-29-25-31-51Z"/></g>
+<path d="M80 76v42" fill="none" stroke="#37684e" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="80" r="9" fill="#d6cba1"/>
+</svg>

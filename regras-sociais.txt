@@ -1,0 +1,111 @@
+LILIES STUDIO V3 — TRECHO DE REGRAS PARA REVISÃO
+================================================
+Este arquivo NÃO é uma regra completa e NÃO deve substituir o conjunto atual.
+Antes de publicar, faça backup das regras e do banco. Dentro de
+match /databases/{database}/documents { ... }, acrescente os blocos abaixo.
+Se houver regras genéricas permissivas (por exemplo, allow write: if true),
+revise-as: uma permissão ampla pode anular a proteção destes blocos.
+
+A função liliesAdmin() usa a custom claim admin OU e-mail verificado da
+administração. Substitua os dois exemplos pelos e-mails autorizados que já
+existem no app.js, ou configure a claim admin pelo Admin SDK e alinhe a UI.
+Não coloque senhas nem chaves de conta de serviço no HTML.
+
+--- TRECHO (cole dentro do match /databases/{database}/documents) ---
+
+function liliesSigned() { return request.auth != null; }
+function liliesAdmin() {
+  return liliesSigned() && (
+    request.auth.token.get('admin', false) == true ||
+    (request.auth.token.get('email_verified', false) == true &&
+     request.auth.token.get('email', '') in ['ADMIN1@EXEMPLO.COM', 'ADMIN2@EXEMPLO.COM'])
+  );
+}
+function liliesOwner(data) { return liliesSigned() && data.uid == request.auth.uid; }
+function liliesText(data, max) {
+  return data.text is string && data.text.size() > 0 && data.text.size() <= max &&
+    data.mentions is list && data.mentions.size() <= 8 &&
+    data.nome is string && data.nome.size() <= 120 && data.timestamp is int;
+}
+match /liliesPosts/{id} {
+  allow read: if liliesSigned();
+  allow create: if liliesOwner(request.resource.data) &&
+    request.resource.data.keys().hasOnly(['uid','nome','timestamp','text','mentions','attachment','month','episode']) &&
+    liliesText(request.resource.data, 3000) &&
+    request.resource.data.attachment is string && request.resource.data.attachment.size() <= 1500 &&
+    request.resource.data.month is string && request.resource.data.month.size() <= 7 &&
+    request.resource.data.episode is string && request.resource.data.episode.size() <= 3;
+  allow delete: if liliesOwner(resource.data) || liliesAdmin();
+  allow update: if false;
+}
+match /liliesLikes/{id} {
+  allow read: if liliesSigned();
+  allow create: if liliesOwner(request.resource.data) &&
+    request.resource.data.keys().hasOnly(['postId','uid','timestamp']) &&
+    request.resource.data.postId is string && request.resource.data.timestamp is int &&
+    id == request.resource.data.postId + '_' + request.auth.uid &&
+    exists(/databases/$(database)/documents/liliesPosts/$(request.resource.data.postId));
+  allow delete: if liliesOwner(resource.data) || liliesAdmin();
+  allow update: if false;
+}
+match /liliesReplies/{id} {
+  allow read: if liliesSigned();
+  allow create: if liliesOwner(request.resource.data) &&
+    request.resource.data.keys().hasOnly(['uid','nome','timestamp','postId','text','mentions']) &&
+    liliesText(request.resource.data, 1000) && request.resource.data.postId is string &&
+    exists(/databases/$(database)/documents/liliesPosts/$(request.resource.data.postId));
+  allow delete: if liliesOwner(resource.data) || liliesAdmin();
+  allow update: if false;
+}
+match /liliesClubs/{month} {
+  allow read: if liliesSigned();
+  allow create, update: if liliesAdmin() &&
+    request.resource.data.keys().hasOnly(['titleId','episodes','updatedBy','timestamp']) &&
+    month.matches('[0-9]{4}-[0-9]{2}') && request.resource.data.updatedBy == request.auth.uid &&
+    request.resource.data.timestamp is int && request.resource.data.titleId is string &&
+    exists(/databases/$(database)/documents/filmes/$(request.resource.data.titleId)) &&
+    request.resource.data.episodes is int && request.resource.data.episodes >= 0 && request.resource.data.episodes <= 100;
+  allow delete: if liliesAdmin();
+}
+match /liliesClubMessages/{id} {
+  allow read: if liliesSigned();
+  allow create: if liliesOwner(request.resource.data) &&
+    request.resource.data.keys().hasOnly(['uid','nome','timestamp','text','mentions','month','titleId','episode','room']) &&
+    liliesText(request.resource.data, 2000) && request.resource.data.month is string &&
+    request.resource.data.month.matches('[0-9]{4}-[0-9]{2}') &&
+    request.resource.data.titleId is string && request.resource.data.episode is string &&
+    request.resource.data.episode.matches('all|[0-9]{1,3}') &&
+    request.resource.data.room == request.resource.data.month + '_' + request.resource.data.titleId + '_' + request.resource.data.episode &&
+    exists(/databases/$(database)/documents/liliesClubs/$(request.resource.data.month)) &&
+    get(/databases/$(database)/documents/liliesClubs/$(request.resource.data.month)).data.titleId == request.resource.data.titleId;
+  allow delete: if liliesOwner(resource.data) || liliesAdmin();
+  allow update: if false;
+}
+
+--- FIM DO TRECHO ---
+
+COLEÇÕES ANTIGAS (revisão necessária)
+- usuarios: esta versão mantém a leitura de perfis marcados isPublic, para
+  preservar a compatibilidade. Firestore não faz ocultação de campos em uma
+  leitura de documento. Antes de disponibilizar para uma comunidade ampla,
+  separe dados privados (especialmente fcmTokens) de um documento público
+  contendo apenas apelido, foto, banner, bio, bandeira opcional e listas
+  escolhidas para compartilhar. Migração não incluída. Não abra leitura de
+  todos os documentos usuarios para contornar um erro de permissão.
+- usuarios: o usuário só deve poder alterar o seu próprio documento; permita
+  os novos campos profileBio, profileBanner, profileTheme, profilePins e
+  isPublic de acordo com sua política. Valide tipos, tamanhos e valores.
+- mensagens: o campo opcional mentions (lista com até 8 IDs) foi adicionado.
+  Preserve validação de autoria, leitura autenticada e exclusão pelo autor
+  ou administrador. Não permita alterações arbitrárias em mensagens alheias.
+- filmes, sugestoes: preserve as regras atuais e verifique a autorização real
+  da administração. O JavaScript sozinho não garante autorização.
+
+A configuração acima é um ponto de partida, não uma auditoria nem substituto
+para testes no simulador/emulador do Firebase com duas contas distintas.
+Publicações e comentários do feed são visíveis a membros autenticados,
+independentemente da visibilidade do perfil; a interface informa isso.
+A exclusão de post retira o post do feed, mas a limpeza física de curtidas e
+respostas órfãs requer uma rotina de backend; não está implementada.
+Para produção, acrescente paginação, limites de frequência, denúncias,
+moderação, limpeza de dados e regras de retenção adequadas.

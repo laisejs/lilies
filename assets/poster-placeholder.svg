@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1a392b"/><stop offset="1" stop-color="#54775a"/></linearGradient></defs>
+<rect width="400" height="600" fill="url(#bg)"/><circle cx="300" cy="120" r="170" fill="none" stroke="#d3e9d0" stroke-opacity=".14" stroke-width="2"/><circle cx="300" cy="120" r="129" fill="none" stroke="#d3e9d0" stroke-opacity=".14" stroke-width="2"/>
+<g transform="translate(120 230) scale(1)"><g fill="#c3dac3"><path d="M80 80C70 64 60 44 80 25c20 19 10 39 0 55Z"/><path d="M80 80c-19-1-42-9-46-34 27-3 40 14 46 34Z"/><path d="M80 80c19-1 42-9 46-34-27-3-40 14-46 34Z"/><path d="M80 80c-18 10-40 28-31 51 23-6 29-25 31-51Z"/><path d="M80 80c18 10 40 28 31 51-23-6-29-25-31-51Z"/></g><circle cx="80" cy="80" r="8" fill="#d6cba1"/></g>
+<text x="200" y="405" fill="#e9f3ea" text-anchor="middle" font-family="Georgia,serif" font-size="54">LILIES</text><text x="200" y="439" fill="#c1d8c2" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">SEM CAPA</text>
+</svg>

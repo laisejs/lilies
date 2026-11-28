@@ -1,0 +1,13 @@
+LILIES STUDIO V6
+================
+Versão derivada do Studio V5, preservando catálogo, biblioteca, comunidade,
+perfis, clube do mês, chat e design. Adiciona notificações gratuitas dentro
+dos limites de FCM + Netlify Free e sino no cabeçalho.
+
+Para testar visualmente: abra preview.html pelo Live Server no VS Code.
+Para publicar e enviar push real: siga NOTIFICACOES.txt, incluindo as regras
+Firestore e as variáveis secretas no servidor Netlify.
+Não utilize Cloud Functions pagas nem faça upload de credenciais privadas.
+O projeto usa package.json e netlify.toml na raiz; o build gera public/.
+Não é necessário instalar Python. Node.js 22 é necessário se quiser rodar
+npm test ou npm run build localmente; Netlify executa o build na nuvem.

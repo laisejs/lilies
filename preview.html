@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LILIES</title>
+  <meta name="theme-color" content="#244d3c">
+  <meta name="description" content="Explore filmes, séries e livros sáficos, guarde seus favoritos e compartilhe histórias no Lilies.">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="icons.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/lily-mark.svg">
+  <link rel="apple-touch-icon" href="assets/lily-icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="community.css">
+  
+  
+    
+</head>
+
+<body class="light-theme">
+
+<div id="auth-section">
+    <div class="split-visual auth-image-side">
+        <div class="visual-content">
+            <span class="auth-eyebrow">UM UNIVERSO DE HISTÓRIAS</span><h1>Histórias que<br><em>florescem.</em></h1>
+            <p>Filmes, séries e livros que merecem ser lembrados. Descubra histórias, organize sua coleção e compartilhe descobertas.</p>
+        </div>
+        <div style="opacity: 0.5; font-size: 0.8rem;">LILIES © 2026 · SEU ESPAÇO DE DESCOBERTA</div>
+    </div>
+
+    <div class="split-form">
+        <div id="login-form-container" class="form-container">
+            <div class="logo-mobile">
+                <img src="assets/lily-mark.svg" alt="Flor do Lilies"> 
+                <span>LILIES</span>
+            </div>
+
+            <div class="form-header">
+                <h2>Acesse sua conta</h2>
+                <p>Entre com seus dados de acesso</p>
+            </div>
+
+            <div class="input-group">
+                <label>E-mail</label>
+                <div class="input-wrapper">
+                    <i data-lucide="mail" class="input-icon"></i>
+                    <input type="email" id="auth-email" placeholder="exemplo@email.com" required>
+                </div>
+            </div>
+
+<div class="input-group">
+    <label>Senha</label>
+    <div class="input-wrapper">
+        <i data-lucide="lock" class="input-icon"></i>
+        <input type="password" id="auth-password" placeholder="••••••••" required>
+        <!-- Adicione a linha abaixo: -->
+        <i data-lucide="eye" class="toggle-password" data-target="auth-password"></i>
+    </div>
+    <a href="#" id="forgot-password" class="forgot-pass">Esqueceu a senha?</a>
+</div>
+            <div id="auth-error" class="error-msg"></div>
+
+            <button id="login-btn" class="btn-submit">ENTRAR</button>
+
+            <div class="form-footer">
+                Não tem uma conta? <a href="#" id="go-to-register">Cadastre-se agora</a>
+            </div>
+        </div>
+
+        <div id="register-form-container" class="form-container" style="display: none;">
+            <div class="logo-mobile">
+                <img src="assets/lily-mark.svg" alt="Flor do Lilies"> 
+                <span>LILIES</span>
+            </div>
+
+            <div class="form-header">
+                <h2>Criar Conta</h2>
+                <p>Junte-se à nós!</p>
+            </div>
+
+            <div class="input-group">
+                <label>E-mail</label>
+                <div class="input-wrapper">
+                    <i data-lucide="mail" class="input-icon"></i>
+                    <input type="email" id="reg-email" placeholder="seu@email.com" required>
+                </div>
+            </div>
+
+<div class="input-group">
+    <label>Senha</label>
+    <div class="input-wrapper">
+        <i data-lucide="lock" class="input-icon"></i>
+        <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required>
+        <!-- Adicione a linha abaixo: -->
+        <i data-lucide="eye" class="toggle-password" data-target="reg-password"></i>
+    </div>
+</div>
+            <div id="reg-error" class="error-msg"></div>
+
+            <button id="register-btn" class="btn-submit">CADASTRAR</button>
+
+            <div class="form-footer">
+                Já tem uma conta? <a href="#" id="go-to-login">Fazer Login</a>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div id="menu-overlay"></div>
+  <aside id="side-menu">
+    <button id="close-menu" type="button" aria-label="Fechar menu"><i data-lucide="x"></i></button>
+    <div class="profile-section">
+      <div class="profile-pic-container">
+        <img src="assets/avatar.svg" alt="Foto do Perfil" class="profile-pic" id="profile-pic-element">
+        <div class="profile-pic-edit-overlay" id="profile-pic-edit-btn">✎</div>
+        
+        <div id="flag-selector">
+  <button type="button" id="flag-trigger" aria-label="Escolher bandeira" aria-expanded="false" title="Escolher bandeira"><img id="current-flag-btn" src="assets/flag-none.svg" alt=""></button>
+  <div id="flag-dropdown" aria-label="Bandeiras">
+    <button type="button" class="flag-option" data-flag="assets/flag-lesbian.svg" title="Lésbica" aria-label="Lésbica"><img src="assets/flag-lesbian.svg" alt=""></button>
+    <button type="button" class="flag-option" data-flag="assets/flag-bi.svg" title="Bissexual" aria-label="Bissexual"><img src="assets/flag-bi.svg" alt=""></button>
+    <button type="button" class="flag-option" data-flag="assets/flag-pan.svg" title="Pansexual" aria-label="Pansexual"><img src="assets/flag-pan.svg" alt=""></button>
+    <button type="button" class="flag-option" data-flag="" title="Sem bandeira" aria-label="Sem bandeira"><img src="assets/flag-none.svg" alt=""></button>
+  </div>
+</div>
+
+      </div>
+      <h2 class="profile-name" id="profile-name-element" contenteditable="true" spellcheck="false" role="textbox" aria-label="Seu apelido">NOME</h2>
+    </div>
+<nav class="menu-nav">
+      <button class="menu-nav-button" id="show-amigos-btn"><i data-lucide="users" class="menu-icon"></i> Social</button>
+    <button class="menu-nav-button" id="btn-instalar-app" style="display: none; background: var(--cor-principal); color: white;">
+          <i data-lucide="download" class="menu-icon"></i> Instalar App
+      </button>
+      <button class="menu-nav-button" id="show-favorites-btn"><i data-lucide="heart" class="menu-icon"></i> Favoritos</button>
+      <button class="menu-nav-button" id="show-watched-btn"><i data-lucide="play" class="menu-icon"></i> Assistidos</button>
+      <button class="menu-nav-button" id="show-lidos-btn"><i data-lucide="book-marked" class="menu-icon"></i> Lidos</button>
+      <button class="menu-nav-button" id="show-want-btn"><i data-lucide="bookmark" class="menu-icon"></i> Lista</button>
+      <button class="menu-nav-button" id="show-aprovacoes-btn" style="display: none; background-color: #b8860b; color: white;">Pendentes</button>
+</nav>        
+            
+<div class="side-menu-bottom" style="display: flex; gap: 10px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <button id="logout-btn" style="flex-grow: 1;">Sair</button>
+            <button id="settings-btn" title="Configurações" style="width: 45px; border-radius: 8px; background: #444; color: var(--cor-texto); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s;"><i data-lucide="settings"></i></button>
+        </div>
+  </aside>
+
+  <div id="modal-settings-bg" class="admin-modal-overlay" style="display: none;">
+      <div class="admin-modal-content minimalist" style="max-width: 400px; padding: 35px 30px;">
+          <button id="settings-close" class="admin-close-btn">×</button>
+          <h2 style="font-size: 22px; color: var(--cor-principal); margin: 0 0 25px 0;">Configurações</h2>
+          
+          <div class="menu-settings-group">
+              <p class="settings-label"><i data-lucide="bell" style="width:14px; margin-right:5px; vertical-align:text-top;"></i> Notificações</p>
+<div class="toggle-container"><label for="notif-chat-toggle">Mensagens do chat global</label><label class="switch"><input type="checkbox" id="notif-chat-toggle" data-push-kind="chat"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-clubChat-toggle">Mensagens do clube do mês</label><label class="switch"><input type="checkbox" id="notif-clubChat-toggle" data-push-kind="clubChat"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-reply-toggle">Comentários nas minhas publicações</label><label class="switch"><input type="checkbox" id="notif-reply-toggle" data-push-kind="reply"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-like-toggle">Curtidas nas minhas publicações</label><label class="switch"><input type="checkbox" id="notif-like-toggle" data-push-kind="like"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-film-toggle">Novos filmes no catálogo</label><label class="switch"><input type="checkbox" id="notif-film-toggle" data-push-kind="film"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-series-toggle">Novas séries no catálogo</label><label class="switch"><input type="checkbox" id="notif-series-toggle" data-push-kind="series"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-book-toggle">Novos livros no catálogo</label><label class="switch"><input type="checkbox" id="notif-book-toggle" data-push-kind="book"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-club-toggle">Novo destaque mensal</label><label class="switch"><input type="checkbox" id="notif-club-toggle" data-push-kind="club"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-approval-toggle">Sugestões aprovadas</label><label class="switch"><input type="checkbox" id="notif-approval-toggle" data-push-kind="approval"><span class="slider round"></span></label></div>
+              <p id="push-status" class="push-status" role="status" aria-live="polite">Demonstração: notificações reais indisponíveis.</p>
+<button type="button" id="push-test" class="social-btn push-test">Enviar notificação de teste</button>
+          </div>
+
+          <div class="menu-settings-group" style="border-bottom: none; margin-bottom: 0;">
+              <p class="settings-label"><i data-lucide="sliders-horizontal" style="width:14px; margin-right:5px; vertical-align:text-top;"></i> Preferências</p>
+              <div class="toggle-container"><label for="font-size-setting">Tamanho da letra</label><select id="font-size-setting"><option value="small">Pequena</option><option value="medium" selected>Média</option><option value="large">Grande</option></select></div>
+              <div class="toggle-container">
+                  <label for="theme-toggle">Tema Escuro</label>
+                  <label class="switch"><input type="checkbox" id="theme-toggle"><span class="slider round"></span></label>
+              </div>
+              <div class="toggle-container">
+                  <label for="visibility-toggle">Perfil Público</label>
+                  <label class="switch"><input type="checkbox" id="visibility-toggle"><span class="slider round"></span></label>
+              </div>
+          </div>
+      </div>
+  </div>
+
+
+  <div id="layout-container">
+    
+<aside id="modal-bg" class="details-sidebar">
+      <div id="modal-content" class="sidebar-content">
+        <button id="modal-close" type="button" aria-label="Fechar detalhes"><i data-lucide="x"></i></button>
+        
+<!-- BANNER HBO/NETFLIX (Fundo da Galeria) -->
+        <div id="modal-hero" class="modal-hero">
+            <div class="modal-hero-gradient"></div>
+            <!-- NOVO BOTÃO DE PRÓXIMA IMAGEM -->
+            <button id="hero-next-btn" class="hero-nav-btn" type="button" style="display: none;" aria-label="Próxima imagem"><i data-lucide="chevron-right"></i></button>
+        </div>
+        
+        <div class="modal-body">
+            
+            <div class="modal-header-flex">
+                <img id="modal-poster" src="" alt="Pôster do filme">
+                <div class="modal-title-area">
+                    <h2 id="modal-title"></h2>
+                    <div id="modal-duration-dots"></div>
+                    <div id="modal-stars" class="star-rating"></div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+              <button id="modal-fav-btn" class="modal-button">Favoritar</button>
+              <button id="modal-watch-btn" class="modal-button">Assistido</button>
+              <button id="modal-want-btn" class="modal-button" aria-label="Adicionar à lista">+</button>
+              
+              <button id="modal-play-btn" class="modal-button" style="display: none; background-color: var(--cor-principal); color: white;">▶ Assistir</button>
+              <button id="modal-edit-btn" class="modal-button" style="display: none; background-color: #b8860b; color: white;">Editar</button>
+              <button id="modal-delete-btn" class="modal-button" style="display: none; background-color: #8b0000; color: white;">Excluir</button>
+            </div>
+            
+            <p id="modal-info"></p>
+            <p id="modal-sinopse"></p>
+            
+            <div id="inline-gallery-container" style="display: none;">
+               <div id="gallery-image-container"></div>
+            </div>
+            
+            <div id="comments-section">
+                <h3 class="section-subtitle">Comentários</h3>
+                <div class="comment-input-area">
+                    <div class="mention-editor"><textarea id="comment-input" rows="2" maxlength="2000" placeholder="O que você achou? Use @ para citar outra obra."></textarea></div>
+                    <button id="submit-comment-btn" type="button">Publicar comentário</button>
+                </div>
+                <div id="comments-list"></div>
+            </div>
+        </div>
+      </div>
+    </aside>
+
+    <aside id="chat-sidebar" class="details-sidebar">
+      <div class="sidebar-content" style="display: flex; flex-direction: column; height: 100vh; background-color: var(--cor-card);">
+        <button id="chat-close" type="button" aria-label="Fechar chat"><i data-lucide="x"></i></button>
+        <div class="chat-header">
+            <h2>CHAT GLOBAL</h2>
+        </div>
+        
+        <div id="chat-messages" class="chat-messages-container">
+            </div>
+
+        <!-- GAVETA DE STICKERS (Fica escondida por padrão) -->
+        <div id="chat-sticker-drawer" style="display: none; position: absolute; bottom: 85px; left: 15px; right: 15px; background: var(--cor-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.5); z-index: 100;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h4 style="margin: 0; font-size: 14px; color: var(--cor-texto);">Seus Stickers</h4>
+                <button id="add-sticker-btn" style="background: var(--cor-principal); border: none; color: white; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold;" title="Adicionar novo link">+</button>
+            </div>
+            
+            <div id="new-sticker-input-area" style="display: none; margin-bottom: 15px; gap: 8px;">
+                <input type="text" id="new-sticker-url" placeholder="Cole o URL da imagem aqui..." style="flex-grow: 1; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 8px 12px; border-radius: 8px; font-size: 12px; outline: none;">
+                <button id="save-sticker-btn" style="background: var(--cor-principal); color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold;">Salvar</button>
+            </div>
+            
+            <div id="sticker-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-height: 200px; overflow-y: auto; padding-right: 5px;">
+                <!-- As imagens quadradas aparecerão aqui -->
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <!-- BOTÃO DO CLIPE -->
+            <button id="chat-clip-btn" title="Enviar Sticker" style="background: transparent; border: none; color: var(--cor-texto-secundario); cursor: pointer; padding: 5px; display: flex; align-items: center; justify-content: center; transition: 0.2s;">
+                <i data-lucide="paperclip" style="width: 22px;"></i>
+            </button>
+            <div class="mention-editor chat-editor"><textarea id="chat-input" rows="1" maxlength="2000" placeholder="Mensagem... use @ para citar"></textarea></div>
+            <button id="send-chat-btn" title="Enviar">➤</button>
+        </div>
+      </div>
+    </aside>
+<!-- NOVO POP-UP PADRONIZADO (ALERTAS E CONFIRMAÇÕES) -->
+    <div id="custom-modal-bg" class="admin-modal-overlay" style="display: none; z-index: 9999;">
+        <div class="admin-modal-content minimalist" style="max-width: 350px; padding: 25px; text-align: center; margin: auto;">
+            <h3 id="custom-modal-title" style="margin-top: 0; color: var(--cor-principal); font-size: 18px;">Aviso</h3>
+            <p id="custom-modal-message" style="color: var(--cor-texto); font-size: 14px; margin-bottom: 25px; line-height: 1.5;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="custom-modal-cancel" class="minimalist-btn" style="background: #444; display: none; flex: 1;">Cancelar</button>
+                <button id="custom-modal-confirm" class="minimalist-btn" style="flex: 1;">OK</button>
+            </div>
+        </div>
+    </div>
+<div id="modal-admin-bg" class="admin-modal-overlay" style="display: none;">
+    <div class="admin-modal-content minimalist">
+        <button id="admin-close" class="admin-close-btn">×</button>
+      
+<div class="admin-modal-header">
+        <div class="admin-modal-title-area">
+          <h2>Cadastrar no Catálogo</h2>
+          <p>Adicione um novo título de forma rápida.</p>
+        </div>
+        
+        <div class="admin-modal-actions">
+          <select id="admin-categoria" class="category-select" title="Categoria Principal">
+              <option value="Filmes">Filme</option>
+              <option value="Series">Série</option>
+              <option value="Livros">Livro</option>
+          </select>
+          <button id="salvar-novo-filme" class="minimalist-btn">Salvar Catálogo</button>
+        </div>
+      </div>
+      <div class="admin-form-grid minimalist-grid">
+        <div class="admin-col-poster">
+          <div class="poster-placeholder mini">
+            <i data-lucide="image" style="width: 24px; height: 24px; opacity: 0.5; margin-bottom: 5px;"></i>
+            <span style="font-size: 11px;">Pôster Preview</span>
+            <img id="preview-poster" src="" alt="Preview Pôster" style="display: none;">
+          </div>
+          <div class="input-group minimalist-input">
+            <input type="text" id="admin-imagem" placeholder="URL do Pôster Principal">
+          </div>
+        </div>
+
+        <div class="admin-col-details">
+          <div class="input-group minimalist-input">
+            <label>Título</label>
+            <input type="text" id="admin-titulo" placeholder="Ex: Retrato de uma Jovem em Chamas">
+          </div>
+          
+          <div class="admin-row-2">
+            <div class="input-group minimalist-input">
+              <label>Ano</label>
+              <input type="text" id="admin-ano" placeholder="Ex: 2019">
+            </div>
+            <div class="input-group minimalist-input">
+              <label>País</label>
+              <input type="text" id="admin-pais" placeholder="Ex: França">
+            </div>
+          </div>
+
+          <div class="admin-row-2">
+            <div class="input-group minimalist-input" style="position: relative;">
+              <label>Tags</label>
+              <div id="admin-tags-container" class="admin-tags-selector">
+                  <span id="admin-tags-preview" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 90%;">Selecione as tags...</span>
+                  <i data-lucide="external-link" style="width: 16px; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); opacity: 0.7;"></i>
+              </div>
+            </div>
+
+    <!-- NOVO POP-UP DE TAGS QUE ABRE POR CIMA -->
+    <div id="modal-tags-admin-bg" class="admin-modal-overlay" style="display: none; z-index: 5000;">
+        <div class="admin-modal-content minimalist" style="max-width: 450px; padding: 30px;">
+            <button id="close-tags-admin" class="admin-close-btn">×</button>
+            <h2 style="font-size: 20px; color: var(--cor-principal); margin: 0 0 20px 0;">Selecionar Tags</h2>
+            
+            <div id="admin-tags-popup-content" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 400px; overflow-y: auto;">
+                <!-- As Tags aparecerão aqui dentro -->
+            </div>
+            
+            <button id="confirm-tags-admin" class="minimalist-btn" style="width: 100%; margin-top: 25px;">Pronto</button>
+        </div>
+    </div>
+            <div class="input-group minimalist-input">
+              <label>Tempo de tela</label>
+              <select id="admin-screentime">
+                  <option value="Curto">Curto</option>
+                  <option value="Medium" selected>Médio</option>
+                  <option value="Long">Longo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group minimalist-input">
+            <label>Elenco / Autor </label>
+            <input type="text" id="admin-elenco" placeholder="Atores separados por vírgula">
+          </div>
+
+          <div class="admin-row-2">
+            <div class="input-group minimalist-input">
+              <label>Onde Assistir? / Editora</label>
+              <input type="text" id="admin-plataforma" placeholder="Ex: Drive, Netflix">
+            </div>
+            <div class="input-group minimalist-input">
+              <label>Assistir</label>
+              <input type="text" id="admin-youtube" placeholder="Link">
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-col-extra">
+          <div class="input-group minimalist-input" style="flex-grow: 1; display: flex; flex-direction: column;">
+            <label>Sinopse</label>
+            <textarea id="admin-sinopse" placeholder="Escreva a sinopse..." style="flex-grow: 1; min-height: 100px; resize: none;"></textarea>
+          </div>
+
+          <div class="input-group minimalist-input" style="margin-top: 15px;">
+            <label>Galeria (Opcional)</label>
+            <div class="admin-gallery-mini-grid">
+              
+              <div class="gallery-item-mini">
+                <div class="gallery-placeholder mini">
+                  <i data-lucide="image" style="opacity: 0.5; width: 18px;"></i>
+                  <img id="preview-g1" src="" style="display: none;">
+                </div>
+                <input type="text" id="admin-gallery-1" placeholder="URL Cena 1">
+              </div>
+
+              <div class="gallery-item-mini">
+                <div class="gallery-placeholder mini">
+                  <i data-lucide="image" style="opacity: 0.5; width: 18px;"></i>
+                  <img id="preview-g2" src="" style="display: none;">
+                </div>
+                <input type="text" id="admin-gallery-2" placeholder="URL Cena 2">
+              </div>
+
+              <div class="gallery-item-mini">
+                <div class="gallery-placeholder mini">
+                  <i data-lucide="image" style="opacity: 0.5; width: 18px;"></i>
+                  <img id="preview-g3" src="" style="display: none;">
+                </div>
+                <input type="text" id="admin-gallery-3" placeholder="URL Cena 3">
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+    </aside>
+<div id="modal-profile-pic-bg" class="admin-modal-overlay" style="display: none;">
+        <div class="admin-modal-content minimalist" style="max-width: 400px; text-align: center; padding: 35px 30px;">
+            <button id="profile-pic-close" class="admin-close-btn">×</button>
+            <h2 style="font-size: 22px; color: var(--cor-principal); margin: 0 0 25px 0;">Editar Foto de Perfil</h2>
+            
+            <div class="profile-pic-preview-container">
+                <img id="profile-pic-preview" src="assets/avatar.svg">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px;">
+                <!-- NOVO BOTÃO DA GALERIA -->
+                <button id="btn-upload-galeria" class="minimalist-btn" style="background: transparent; border: 2px dashed var(--cor-principal); width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--cor-texto); box-shadow: none;">
+                    <i data-lucide="upload" style="width: 18px;"></i> Escolher da Galeria
+                </button>
+                <input type="file" id="profile-pic-file" accept="image/*" style="display: none;">
+                
+                <div style="font-size: 12px; color: var(--cor-texto-secundario);">OU COLE UM LINK ABAIXO</div>
+
+                <!-- CAMPO DE LINK ANTIGO -->
+                <div class="input-group minimalist-input" style="text-align: left; margin: 0;">
+                    <input type="text" id="profile-pic-input" placeholder="Cole o link da imagem aqui...">
+                </div>
+            </div>
+
+            <button id="save-profile-pic-btn" class="minimalist-btn" style="width: 100%;">Salvar Foto</button>
+        </div>
+    </div>
+    <main id="main-content">
+      <header class="main-header" id="main-header">
+        <div class="header-left">
+          <button type="button" class="brand-lockup" id="home-brand" aria-label="Voltar para a página inicial">
+            <img id="main-title" src="assets/lily-mark.svg" alt="" width="40" height="40">
+            <span class="brand-type"><strong>LILIES</strong></span>
+          </button>
+<div id="search-wrapper" role="search">
+                <i class="search-leading-icon" data-lucide="search"></i>
+                <input type="text" id="search-box" placeholder="Buscar no catálogo..." aria-label="Buscar no catálogo" />
+            </div>
+        </div>
+        <div class="header-center">
+            <div id="fixed-tags-container">
+            </div>
+            <div id="dropdown-container">
+                <button id="tag-dropdown-btn" type="button" aria-label="Outras tags" title="Explorar tags"><i data-lucide="sliders-horizontal"></i><span>Tags</span><i data-lucide="chevron-down"></i></button>
+                <div id="tag-dropdown-content">
+                </div>
+            </div>
+            <div id="active-filters-separator" style="display: none;"></div>
+            <div id="selected-tags-container">
+            </div>
+        </div>
+        <div class="header-right">
+            
+            <button id="search-toggle" type="button" aria-expanded="false" title="Buscar" aria-label="Buscar">
+<i data-lucide="search"></i>
+            </button>
+<button id="btn-add-filme" class="floating-add-btn" title="Sugerir título" aria-label="Sugerir um título" style="display: none;"><i data-lucide="plus"></i></button>
+<button id="floating-chat-btn" class="floating-chat-btn" title="Chat Global" aria-label="Abrir chat global" style="display: none;">
+<i data-lucide="message-circle"></i>
+      
+      <span id="chat-badge" style="display:none;">0</span>
+  </button>
+
+<button id="notification-bell" type="button" title="Notificações" aria-label="Notificações" aria-expanded="false" aria-controls="notification-panel"><i data-lucide="bell"></i><span id="notification-count" hidden></span></button>
+<button id="hamburger-menu" title="Abrir menu" aria-label="Abrir menu"><i data-lucide="align-justify"></i></button>
+        </div>
+      </header>
+<section id="notification-panel" hidden aria-label="Central de notificações">
+<header class="notice-head"><div><strong>Notificações</strong><small>Neste aparelho</small></div><button id="notification-close" type="button" aria-label="Fechar"><i data-lucide="x"></i></button></header>
+<div id="notification-list" aria-live="polite"></div>
+<div class="notice-actions"><button id="notification-read" type="button">Marcar como lidas</button><button id="notification-clear" type="button">Limpar</button><button id="notification-settings" type="button"><i data-lucide="settings"></i> Configurações</button></div>
+</section>
+      <div id="app-container"><div class="demo-banner">DEMONSTRAÇÃO LOCAL · Dados fictícios · Nenhuma gravação no Firebase <button type="button" onclick="localStorage.removeItem('lilies-v3-demo-1');location.reload()">Reiniciar</button></div>
+        <div id="destaque-container" style="display: none;">
+        </div>
+      
+        <div class="watched-counter" id="watched-counter" aria-live="polite" style="display:none;"></div>
+
+        <div id="filmes-display-area">
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+    <script src="push-common.js"></script>
+<script src="notifications.js"></script>
+<script src="community.js"></script>
+    <script src="demo-db.js"></script><script src="demo-app.js"></script>
+</body>
+</html>

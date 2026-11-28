@@ -1,0 +1,25 @@
+// SUBSTITUA o bloco antigo /usuarios/{userId}/liliesPushSubscriptions/{deviceId}
+// por este (não mantenha regras duplicadas). Dentro de match /databases/{database}/documents:
+match /usuarios/{userId}/liliesPushSubscriptions/{deviceId} {
+  allow get, list, delete: if request.auth != null && request.auth.uid == userId;
+  allow create, update: if request.auth != null && request.auth.uid == userId
+    && deviceId.matches('[a-zA-Z0-9-]{16,80}')
+    && request.resource.data.keys().hasOnly(['token','prefs','updatedAt'])
+    && request.resource.data.token is string
+    && request.resource.data.token.size() >= 16 && request.resource.data.token.size() <= 4096
+    && request.resource.data.updatedAt is int
+    && request.resource.data.prefs is map
+    && request.resource.data.prefs.keys().hasAll(['chat','clubChat','reply','like','film','series','book','club','approval'])
+    && request.resource.data.prefs.keys().hasOnly(['chat','clubChat','reply','like','film','series','book','club','approval'])
+    && request.resource.data.prefs.chat is bool && request.resource.data.prefs.clubChat is bool
+    && request.resource.data.prefs.reply is bool && request.resource.data.prefs.like is bool
+    && request.resource.data.prefs.film is bool && request.resource.data.prefs.series is bool
+    && request.resource.data.prefs.book is bool && request.resource.data.prefs.club is bool
+    && request.resource.data.prefs.approval is bool;
+}
+match /liliesPushInternal/{id} {
+  allow read, write: if false;
+}
+// Dentro do match /sugestoes/{sugestaoId}, substitua APENAS a linha allow create:
+// allow create: if request.auth != null && request.resource.data.sugeridoUid == request.auth.uid;
+// Preserve as regras administrativas existentes de leitura/edição/exclusão.
