@@ -115,8 +115,8 @@
     <button id="close-menu" type="button" aria-label="Fechar menu"><i data-lucide="x"></i></button>
     <div class="profile-section">
       <div class="profile-pic-container">
-        <img src="assets/avatar.svg" alt="Foto do Perfil" class="profile-pic" id="profile-pic-element">
-        <div class="profile-pic-edit-overlay" id="profile-pic-edit-btn">✎</div>
+        <button type="button" class="avatar-link menu-avatar-link" id="own-profile-link" aria-label="Abrir meu perfil"><img src="assets/avatar.svg" alt="Foto do Perfil" class="profile-pic" id="profile-pic-element"></button>
+        <button type="button" class="profile-pic-edit-overlay" id="profile-pic-edit-btn" aria-label="Editar foto de perfil">✎</button>
         
         <div id="flag-selector">
   <button type="button" id="flag-trigger" aria-label="Escolher bandeira" aria-expanded="false" title="Escolher bandeira"><img id="current-flag-btn" src="assets/flag-none.svg" alt=""></button>
@@ -242,7 +242,7 @@
             <div id="comments-section">
                 <h3 class="section-subtitle">Comentários</h3>
                 <div class="comment-input-area">
-                    <div class="mention-editor"><textarea id="comment-input" rows="2" maxlength="2000" placeholder="O que você achou? Use @ para citar outra obra."></textarea></div>
+                    <div class="mention-editor"><textarea id="comment-input" rows="2" maxlength="2000" placeholder="O que você achou?"></textarea></div>
                     <button id="submit-comment-btn" type="button">Publicar comentário</button>
                 </div>
                 <div id="comments-list"></div>
@@ -495,16 +495,17 @@
 <i data-lucide="search"></i>
             </button>
 <button id="btn-add-filme" class="floating-add-btn" title="Sugerir título" aria-label="Sugerir um título" style="display: none;"><i data-lucide="plus"></i></button>
-<button id="floating-chat-btn" class="floating-chat-btn" title="Chat Global" aria-label="Abrir chat global" style="display: none;">
-<i data-lucide="message-circle"></i>
-      
-      <span id="chat-badge" style="display:none;">0</span>
-  </button>
+
 
 <button id="notification-bell" type="button" title="Notificações" aria-label="Notificações" aria-expanded="false" aria-controls="notification-panel"><i data-lucide="bell"></i><span id="notification-count" hidden></span></button>
 <button id="hamburger-menu" title="Abrir menu" aria-label="Abrir menu"><i data-lucide="align-justify"></i></button>
         </div>
       </header>
+<button id="floating-chat-btn" class="floating-chat-btn" title="Chat Global" aria-label="Abrir chat global" style="display: none;">
+<i data-lucide="message-circle"></i>
+      
+      <span id="chat-badge" style="display:none;">0</span>
+  </button>
 <section id="notification-panel" hidden aria-label="Central de notificações">
 <header class="notice-head"><div><strong>Notificações</strong><small>Neste aparelho</small></div><button id="notification-close" type="button" aria-label="Fechar"><i data-lucide="x"></i></button></header>
 <div id="notification-list" aria-live="polite"></div>

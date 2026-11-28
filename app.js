@@ -11,6 +11,26 @@ const safeURL = (value, fallback = 'assets/poster-placeholder.svg') => {
   } catch (error) {}
   return fallback;
 };
+// A foto é redimensionada antes de salvar; a prévia não envia nada a serviços externos.
+async function uploadProfilePhoto(file) {
+  const fail=message=>Object.assign(new Error(message),{userMessage:message});
+  if(!file.type.startsWith('image/') || file.size>15*1024*1024) throw fail('Escolha uma imagem de até 15 MB.');
+  const objectURL=URL.createObjectURL(file);
+  let blob;
+  try {
+    const image=new Image(); image.src=objectURL; await image.decode();
+    const ratio=Math.min(1,250/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(fail('Não foi possível converter a imagem.')),'image/jpeg',0.8));
+  } catch(error){throw fail('Não foi possível abrir a imagem. Tente JPG ou PNG.');} finally {URL.revokeObjectURL(objectURL);}
+  const data=new FormData();data.append('image',blob,'perfil.jpg');
+  const response=await fetch('https://api.imgbb.com/1/upload?key=94f73147336c8ff2f78902a34bd56c3f',{method:'POST',body:data});
+  const result=await response.json();
+  if(!response.ok||!result.success||!/^https:\/\//.test(result.data?.url||''))throw fail('Não foi possível enviar ao ImgBB. Tente colar um URL.');
+  return result.data.url;
+}
+
 const imageAttr = (value, fallback) => escapeHTML(safeURL(value, fallback));
 const showError = (error, message = 'Não foi possível concluir a ação.') => {
   console.error('[Lilies]', error);
@@ -371,7 +391,7 @@ auth: {
             querySnapshot.forEach((doc) => {
                 const data = doc.data();
                 if (data.isPublic) {
-                    usuariosPublicos.push(data);
+                    usuariosPublicos.push({...data, uid:doc.id});
                     if (data.comentarios) {
                         data.comentarios.forEach(c => {
                             // Agora capturamos o nome do autor!
@@ -405,7 +425,7 @@ auth: {
                         <div class="podium-step-container step-${rank}">
                             <div class="podium-avatar-wrapper">
                                 <span class="podium-medal">${medal}</span>
-                                <img src="${imageAttr(pic, "assets/avatar.svg")}" class="podium-pic ${borderClass}">
+                                <button type="button" class="avatar-link" data-profile-uid="${escapeHTML(user.uid || "")}" aria-label="Abrir perfil"><img src="${imageAttr(pic, "assets/avatar.svg")}" class="podium-pic ${borderClass}" alt=""></button>
                                 ${flag}
                             </div>
                             <span class="podium-name">${escapeHTML(user.apelido || "Pessoa")}</span>
@@ -646,6 +666,7 @@ async function mostrarTelaInicial() {
     }
 
     function mostrarAjuda() {
+        resetPageScroll();
         currentView = 'ajuda';
         dom.destaque.style.display = 'none';
         dom.displayArea.innerHTML = '';
@@ -662,7 +683,7 @@ async function mostrarTelaInicial() {
                         <li><strong>Como ser visto na aba Amigos:</strong> Para interagir e ter o seu perfil listado, abra o menu lateral (☰), vá até o final e ative <strong>Perfil Público 👁️</strong>.</li>
                         <li><strong>Como mudar a foto de perfil:</strong> Abra o menu lateral e clique no ícone de lápis (✎) sobre a sua foto.</li>
                         <li><strong>Como colar o URL da foto:</strong> Ao clicar no lápis, vá no Google ou Pinterest, clique com o botão direito na foto escolhida e clique em <em>"Copiar endereço da imagem"</em>. Cole esse texto no site.</li>
-                        <li><strong>Como escolher sua bandeira:</strong> Clique no ícone de bandeira no cabeçalho para escolher sua bandeira ou deixá-la sem seleção. Isso vai adicionar uma borda bonita na sua foto!</li>
+                        <li><strong>Como escolher sua bandeira:</strong> Abra seu perfil na comunidade e clique em Editar perfil para escolher uma bandeira ou deixá-la sem seleção.</li>
                     </ul>
                 </div>
 
@@ -826,10 +847,11 @@ function updateChatBadge() {
             dom.chat.messagesContainer.scrollTop = dom.chat.messagesContainer.scrollHeight;
         }, 100);
         
-        dom.chat.input.focus();
+        // O teclado só abre quando a pessoa toca no campo de mensagem.
     }
 
     function fecharChat() {
+        if(dom.chat.sidebar.contains(document.activeElement)) document.activeElement.blur();
         dom.chat.sidebar.classList.remove('open');
         lastReadChatTime = Date.now();
         localStorage.setItem('saficos_last_read_chat', lastReadChatTime);
@@ -889,7 +911,7 @@ function updateChatBadge() {
             <div class="${bubbleClass}" id="msg-${m.id}">
                 <div class="chat-user-profile">
                     <div class="chat-pic-wrapper">
-                        <img src="${imageAttr(m.foto, "assets/avatar.svg")}" class="chat-pic ${borderClass}">
+                        <button type="button" class="avatar-link" data-profile-uid="${escapeHTML(m.uid || "")}" aria-label="Abrir perfil"><img src="${imageAttr(m.foto, "assets/avatar.svg")}" class="chat-pic ${borderClass}" alt=""></button>
                         ${flagHtml}
                     </div>
                     <div class="chat-name">${escapeHTML(m.nome)}</div>
@@ -1113,7 +1135,10 @@ function formatScreentimeText(screentime) {
     }
 
 // --- FUNÇÕES DE CLIQUE NAS TAGS QUE FALTAVAM ---
+    function resetPageScroll() { window.scrollTo({top:0,left:0,behavior:"instant"}); dom.main.scrollTop=0; }
+
     function handleBaseFilterClick(tagId) {
+        resetPageScroll();
         currentBaseFilter = tagId;
         currentMenuFilter = 'Todos';
         activeTags.clear();
@@ -1123,6 +1148,7 @@ function formatScreentimeText(screentime) {
     }
 
     function toggleTagFilter(tagText) {
+        resetPageScroll();
         currentBaseFilter = 'Todos';
         currentMenuFilter = 'Todos';
         if (activeTags.has(tagText)) {
@@ -1439,7 +1465,7 @@ async function adicionarComentario(titulo) {
                     const deleteBtnHtml = isOwner ? `<button class="delete-comment-btn" title="Excluir">🗑️</button>` : '';
 
                     div.innerHTML = `
-                        <img src="${imageAttr(c.foto, "assets/avatar.svg")}" class="comment-pic">
+                        <button type="button" class="avatar-link" data-profile-uid="${escapeHTML(c.uid || "")}" aria-label="Abrir perfil"><img src="${imageAttr(c.foto, "assets/avatar.svg")}" class="comment-pic" alt=""></button>
                         <div class="comment-content">
                             <div class="comment-header">
                                 <strong>${escapeHTML(c.nome)}</strong>
@@ -1489,6 +1515,7 @@ async function adicionarComentario(titulo) {
 
 // Função global para clicar no número e abrir a lista
     window.abrirListaMenu = function(lista) {
+        resetPageScroll();
         currentMenuFilter = lista;
         currentBaseFilter = 'Todos'; // Reseta o topo
         activeTags.clear();
@@ -1544,6 +1571,7 @@ if(dom.sideMenu.watchBtn) {
 
     function handleDynamicFilterClick(type, value) {
         fecharModal();
+        resetPageScroll();
         resetFilters();
         dom.search.box.value = '';
 
@@ -1814,11 +1842,13 @@ document.getElementById('admin-categoria').value = categoriaSelecionada;
       films: () => filmes, me: () => ({...userData, uid: auth.currentUser?.uid}), admin: () => isAdmin,
       active: () => currentView === 'amigos' && !!auth.currentUser,
       openTitle: id => { const index = filmes.findIndex(f => f.id === id); if (index >= 0) abrirModal(index); },
-      go: () => { activeTags.clear(); currentView = 'amigos'; dom.destaque.style.display = 'none'; ocultarContador(); updateTagUI(); },
+      go: () => { resetPageScroll(); activeTags.clear(); currentView = 'amigos'; dom.destaque.style.display = 'none'; ocultarContador(); updateTagUI(); },
+      scrollTop: resetPageScroll,
       root: dom.displayArea, escape: escapeHTML, safeURL, icons: refreshIcons,
       alert: (m) => customAlert(m), confirm: (m) => customConfirm(m),
       async profiles() { const snap = await getDocs(query(collection(db, 'usuarios'), where('isPublic','==',true))); return snap.docs.map(d => ({...d.data(), uid:d.id})); },
-      async saveProfile(data) { await updateDoc(userDocRef, data); Object.assign(userData, data); dom.sideMenu.profileName.textContent = userData.apelido; },
+      uploadProfilePhoto,
+      async saveProfile(data) { await updateDoc(userDocRef, data); Object.assign(userData, data); dom.sideMenu.profileName.textContent = userData.apelido; dom.sideMenu.profilePic.src = safeURL(userData.foto, "assets/avatar.svg"); updateProfileFlag(userData.bandeira); },
       async list(name, field, value) { const ref = collection(db, name); const snap = await getDocs(field ? query(ref, where(field,'==',value)) : ref); return snap.docs.map(d => ({...d.data(), id:d.id})); },
       async read(name,id) { const snap=await getDoc(doc(db,name,id)); return snap.exists() ? {...snap.data(),id} : null; },
       async create(name,data) { const ref=await addDoc(collection(db,name),data);const kind={liliesReplies:"reply",liliesClubMessages:"clubChat"}[name];if(kind)notifyEvent(kind,ref.id);return ref; },
@@ -1827,6 +1857,20 @@ document.getElementById('admin-categoria').value = categoriaSelecionada;
       watch(name,field,value,cb,fail) { return onSnapshot(query(collection(db,name),where(field,'==',value)), snap => cb(snap.docs.map(d=>({...d.data(),id:d.id}))), fail); }
     });
     function mostrarAmigos() { return community.open(); }
+    async function openPersonProfile(uid) {
+      if (!uid || !auth.currentUser) return;
+      // A comunidade só carrega perfis públicos e o próprio perfil.
+      if(dom.sideMenu.menu.classList.contains('open')) closeSideMenu();
+      if(dom.chat.sidebar.classList.contains('open')) fecharChat();
+      if(dom.modal.bg.classList.contains('open')) fecharModal();
+      await community.open('profile', uid);
+    }
+    document.addEventListener('click', e => {
+      const button=e.target.closest('[data-profile-uid],#own-profile-link');
+      if(!button) return;
+      e.preventDefault();
+      openPersonProfile(button.id==='own-profile-link'?auth.currentUser?.uid:button.dataset.profileUid);
+    });
 
     community.bindEditor(dom.chat.input);
     community.bindEditor(dom.modal.commentInput);
@@ -2057,10 +2101,10 @@ try {
       });
 
       dom.search.box.addEventListener("input", () => {
-          if (currentView !== 'grid') { currentBaseFilter = 'Todos'; currentMenuFilter = 'Todos'; activeTags.clear(); ocultarContador(); }
+          if (currentView !== 'grid') { resetPageScroll(); currentBaseFilter = 'Todos'; currentMenuFilter = 'Todos'; activeTags.clear(); ocultarContador(); }
           applyAllFilters();
       });
-      document.getElementById('home-brand')?.addEventListener('click', () => { setSearchOpen(false); dom.search.box.value = ''; ocultarContador(); mostrarTelaInicial(); });
+      document.getElementById('home-brand')?.addEventListener('click', () => { resetPageScroll(); setSearchOpen(false); dom.search.box.value = ''; ocultarContador(); mostrarTelaInicial(); });
 
       dom.modal.info.addEventListener('click', e => {
         if (e.target.classList.contains('clickable-filter')) {
@@ -2145,6 +2189,7 @@ try {
           const wasOpen = dom.tags.dropdownContent.classList.contains('show');
           if (!wasOpen) {
               if (currentView !== 'grid' || currentBaseFilter !== 'Todos' || currentMenuFilter !== 'Todos') {
+                  resetPageScroll();
                   currentBaseFilter = 'Todos'; currentMenuFilter = 'Todos'; activeTags.clear();
                   ocultarContador(); applyAllFilters();
               }
@@ -2182,6 +2227,7 @@ try {
       });
       
 const createSideMenuFilterHandler = (statusText) => () => {
+        resetPageScroll();
         currentMenuFilter = statusText;
         currentBaseFilter = 'Todos'; // Reseta o topo para mesclar certinho
         activeTags.clear();
@@ -2193,6 +2239,7 @@ const createSideMenuFilterHandler = (statusText) => () => {
         }
         applyAllFilters();
         closeSideMenu();
+        resetPageScroll();
       };
 
       dom.sideMenu.favBtn.onclick = createSideMenuFilterHandler('Favoritos');
@@ -2204,6 +2251,7 @@ const createSideMenuFilterHandler = (statusText) => () => {
           closeSideMenu();
       };
       dom.sideMenu.aprovacoesBtn.onclick = () => {
+          resetPageScroll();
           mostrarAprovacoes();
           closeSideMenu();
       };
@@ -2401,36 +2449,6 @@ const modalProfile = document.getElementById('modal-profile-pic-bg');
         let arquivoParaSubirProfile = null;
 
         // A MÁGICA DA COMPRESSÃO: Encolhe a foto no celular da pessoa para não gastar internet!
-        function comprimirImagem(file) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.src = event.target.result;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const maxSize = 250; 
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > height) {
-                            if (width > maxSize) { height *= maxSize / width; width = maxSize; }
-                        } else {
-                            if (height > maxSize) { width *= maxSize / height; height = maxSize; }
-                        }
-
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-
-                        canvas.toBlob((blob) => { resolve(blob); }, 'image/jpeg', 0.8);
-                    };
-                };
-            });
-        }
-
         // Abrir o pop-up de Foto
         dom.sideMenu.profilePicEditBtn.addEventListener('click', () => {
             const currentPic = userData.foto || defaultPic;
@@ -2487,28 +2505,7 @@ const modalProfile = document.getElementById('modal-profile-pic-bg');
                 if (arquivoParaSubirProfile) {
                     btnSave.textContent = 'Enviando foto...';
                     
-                    const imagemComprimida = await comprimirImagem(arquivoParaSubirProfile);
-                    
-                    const formData = new FormData();
-                    formData.append('image', imagemComprimida, 'perfil.jpg');
-                    
-                    // --- AQUI VAI A SUA CHAVE DO IMGBB ---
-                    const apiKeyImgBB = '94f73147336c8ff2f78902a34bd56c3f'; 
-                    // -------------------------------------
-
-                    const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKeyImgBB}`, {
-                        method: 'POST',
-                        body: formData
-                    });
-                    
-                    const data = await response.json();
-                    
-                    if (data.success) {
-                        finalUrl = data.data.url; // Pega o link que o ImgBB gerou de graça!
-                    } else {
-                        throw new Error("Erro no ImgBB");
-                    }
-                    
+                    finalUrl = await uploadProfilePhoto(arquivoParaSubirProfile);
                 } else {
                     const newUrl = inputProfile.value.trim();
                     if (newUrl) finalUrl = newUrl;

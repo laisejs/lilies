@@ -649,3 +649,43 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
 .install-guide-steps small{display:block;color:var(--muted);line-height:1.5;margin-top:3px}
 .install-guide-done{width:100%;border:0;background:var(--accent);color:var(--accent-contrast);border-radius:10px;padding:12px;font-weight:700}
 @media(max-width:768px){.split-visual{min-height:180px;justify-content:center}.visual-content{display:block!important}.visual-content h1{font-size:58px;margin:0 0 8px}.visual-content p{font-size:15px}.split-form{min-height:0;padding-top:34px}.form-header{margin-bottom:25px}}
+
+/* V6.3 — Controles com área de toque maior e chat flutuante à esquerda. */
+.destaque-info h2 { font-family:var(--font-head); font-weight:700; line-height:1.04; letter-spacing:-.04em; }
+#search-toggle,#hamburger-menu,#notification-bell,.header-right .floating-add-btn { width:46px; height:46px; border-radius:10px; aspect-ratio:1; }
+#search-toggle svg,#hamburger-menu svg,#notification-bell svg,.header-right .floating-add-btn svg { width:23px; height:23px; }
+#floating-chat-btn { position:fixed; left:max(18px,env(safe-area-inset-left)); right:auto; bottom:calc(20px + env(safe-area-inset-bottom,0px)); width:58px; height:58px; border-radius:18px; z-index:1500; align-items:center; justify-content:center; }
+#floating-chat-btn svg { width:26px; height:26px; }
+body:has(#chat-sidebar.open) #floating-chat-btn,body:has(#modal-bg.open) #floating-chat-btn { visibility:hidden; }
+.avatar-link { display:inline-flex; align-items:center; justify-content:center; padding:0; background:none; border:0; border-radius:50%; color:inherit; flex-shrink:0; cursor:pointer; }
+.avatar-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.avatar-link img { display:block; }
+.profile-pic-container .profile-pic-edit-overlay { opacity:1; inset:auto auto 2px 2px; width:32px; height:32px; border:2px solid var(--surface); font-size:17px; background:var(--accent); color:var(--accent-contrast); z-index:3; }
+@media(max-width:768px) {
+  .main-header { padding:10px 12px; column-gap:6px; }
+  .brand-lockup { gap:6px; }
+  .brand-lockup img { width:36px; height:36px; border-radius:10px; }
+  .brand-type strong { font-size:27px; }
+  .header-right { gap:5px; }
+  #search-toggle,#hamburger-menu,#notification-bell,.header-right .floating-add-btn { width:44px; height:44px; border-radius:9px; }
+  #search-toggle svg,#hamburger-menu svg,#notification-bell svg,.header-right .floating-add-btn svg { width:23px; height:23px; }
+  #search-box { height:44px; }
+  #notification-panel { top:66px; }
+  #floating-chat-btn { left:max(15px,env(safe-area-inset-left)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); width:55px; height:55px; border-radius:16px; }
+  #side-menu { width:min(300px,calc(100vw - 38px)); padding:14px 15px calc(16px + env(safe-area-inset-bottom,0px)); }
+  #side-menu .profile-section { padding:7px 0 13px; }
+  #side-menu .profile-pic-container { width:94px; height:94px; }
+  #side-menu .profile-pic { width:82px; height:82px; }
+  #side-menu .profile-name { font-size:19px; margin-top:5px; }
+  #side-menu .menu-nav { gap:4px; margin-top:11px; }
+  #side-menu .menu-nav-button { min-height:44px; padding:9px 11px; font-size:14px; }
+  #side-menu .side-menu-bottom { padding-top:12px !important; }
+}
+@media(max-width:360px) {
+  .main-header { padding-inline:9px; column-gap:4px; }
+  .brand-lockup { gap:4px; }
+  .brand-lockup img { width:31px;height:31px; }
+  .brand-type strong { font-size:24px; }
+  .header-right { gap:3px; }
+  #search-toggle,#hamburger-menu,#notification-bell,.header-right .floating-add-btn { width:40px;height:40px; }
+}

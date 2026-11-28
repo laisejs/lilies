@@ -65,3 +65,54 @@ html:has(#filmes-display-area.community-root){overscroll-behavior-y:none}
 .profile-banner{background:linear-gradient(120deg,var(--profile-accent),var(--profile-shade,#142d22));}
 .profile-tabs .social-btn.active{color:var(--profile-on-accent,#fff);}
 .profile-page .social-eyebrow{color:color-mix(in srgb,var(--ink) 75%,var(--profile-accent));}
+
+/* V6.3 — a cor escolhida passa a preencher a área inteira do perfil. */
+.profile-theme-scope {
+  --profile-bg: color-mix(in srgb,var(--profile-accent) 24%,#141414);
+  --surface: color-mix(in srgb,var(--profile-accent) 38%,#151515);
+  --surface-2: color-mix(in srgb,var(--profile-accent) 48%,#1b1b1b);
+  --surface-3: color-mix(in srgb,var(--profile-accent) 60%,#222);
+  --ink:#f8f6f5; --muted:#e1dcd9;
+  --accent:color-mix(in srgb,var(--profile-accent) 42%,#fff);
+  --accent-contrast:#181818;
+  --stroke:rgba(255,255,255,.18); --stroke-strong:rgba(255,255,255,.32);
+  background:var(--profile-bg); color:var(--ink); padding:14px; border:1px solid var(--stroke); border-radius:20px;
+}
+body.light-theme .profile-theme-scope {
+  --profile-bg:color-mix(in srgb,var(--profile-accent) 24%,#fff);
+  --surface:color-mix(in srgb,var(--profile-accent) 18%,#fff);
+  --surface-2:color-mix(in srgb,var(--profile-accent) 30%,#fff);
+  --surface-3:color-mix(in srgb,var(--profile-accent) 42%,#fff);
+  --ink:#272329;--muted:#51474e;
+  --accent:color-mix(in srgb,var(--profile-accent) 48%,#151515);
+  --accent-contrast:#fff;
+  --stroke:color-mix(in srgb,var(--profile-accent) 36%,transparent);
+  --stroke-strong:color-mix(in srgb,var(--profile-accent) 58%,transparent);
+}
+.profile-theme-scope .profile-page,.profile-theme-scope .social-panel,.profile-theme-scope .mention-card { background:var(--surface); }
+.profile-theme-scope .profile-pins>div { background:var(--surface-2); padding:12px; border-radius:12px; border:1px solid var(--stroke); min-width:0; }
+.profile-theme-scope .profile-tabs { background:var(--surface-2); }
+.profile-theme-scope .profile-content { background:var(--profile-bg); }
+.profile-theme-scope .profile-library { background:var(--surface); border:1px solid var(--stroke); border-radius:14px; padding:13px; }
+.profile-theme-scope .profile-cover { background:var(--surface-2); border-radius:10px; overflow:hidden; }
+.profile-theme-scope .profile-cover span { padding:0 8px; }
+.profile-theme-scope .profile-avatar-large .avatar-link { width:100%;height:100%; }
+.profile-theme-scope .profile-avatar-large .avatar-link img { width:100%;height:100%;object-fit:cover;border:5px solid var(--surface);border-radius:50%;background:var(--surface-2); }
+.profile-theme-scope .profile-tabs .social-btn.active { color:var(--profile-on-accent); background:var(--profile-accent); border-color:var(--profile-accent); }
+.profile-theme-scope .social-btn.primary { background:var(--accent);color:var(--accent-contrast); }
+.profile-theme-scope .social-dialog { color:var(--ink); }
+@media(max-width:540px) {
+  .social-nav.social-header { gap:5px; }
+  .social-nav .social-btn { flex:1; min-width:0; justify-content:center; font-size:12px; padding:8px 5px; }
+  .profile-theme-scope { padding:7px; border-radius:15px; }
+  .profile-theme-scope .profile-pins>div { padding:9px; }
+}
+.profile-theme-scope .mention-card { background:var(--surface-2); }
+.profile-theme-scope .mention-card:hover { background:var(--surface-3); }
+
+/* V6.4 — foto e bandeira no editor do perfil */
+.profile-edit-identity{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;gap:16px;padding:12px;border:1px solid var(--stroke);border-radius:12px;background:var(--surface-2)}
+.profile-edit-preview{position:relative;width:88px;height:88px;margin-top:5px}.profile-edit-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--stroke)}.profile-edit-flag{position:absolute;top:0;right:0;width:27px;height:27px;border-radius:50%;object-fit:cover;border:2px solid var(--surface)}.profile-edit-flag[hidden]{display:none}
+.profile-edit-controls{display:grid;min-width:0;gap:8px}.profile-edit-controls .social-btn{justify-self:start}.social-dialog .profile-file-label input{font-size:12px;padding:6px;max-width:100%}.profile-edit-flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:1px solid var(--stroke);border-radius:12px;margin:0;padding:12px;min-width:0}.profile-edit-flags legend{font-size:13px;font-weight:700;padding:0 5px}.social-dialog .profile-flag-choice{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;min-height:38px}.profile-flag-choice input{accent-color:var(--accent);flex:none}.profile-flag-choice img{width:23px;height:23px;border-radius:50%;object-fit:cover;flex:none}.profile-edit-flags small{grid-column:1/-1}.profile-edit-status{margin:0;font-size:13px;color:var(--muted)}
+@media(max-width:380px){.profile-edit-identity{grid-template-columns:64px minmax(0,1fr);gap:9px;padding:9px}.profile-edit-preview{width:64px;height:64px}.profile-edit-flags{padding:8px;gap:4px}.social-dialog .profile-flag-choice{font-size:11px;gap:4px}.profile-flag-choice img{width:20px;height:20px}}
+.social-dialog .profile-flag-choice input[type=radio]{width:16px;height:16px;margin:0;padding:0;flex:0 0 16px;appearance:auto;box-shadow:none}.profile-flag-choice span{min-width:0;overflow-wrap:anywhere}

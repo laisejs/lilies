@@ -27,3 +27,13 @@ V6.1 — Atualização visual e de interação:
 
 V6.2 — Sete novas cores de perfil; as seis anteriores permanecem.
 As alterações são locais ao perfil e não exigem novas regras ou credenciais.
+
+V6.3 — Controles mobile maiores, chat flutuante à esquerda sem foco
+no campo de digitação, menu mais compacto, perfis com fundos temáticos,
+avatares clicáveis (perfis privados continuam protegidos), navegação
+com retorno ao topo, títulos de destaque sem serifa e Social simplificado.
+Não modifica as regras do Firestore, o serviço de push nem as credenciais.
+
+V6.4 — Edite foto (URL ou galeria) e bandeira em Editar perfil.
+A foto da galeria usa a integração ImgBB existente no site real; a prévia é local.
+Nenhuma mudança nas regras do Firebase ou nas variáveis Netlify.
