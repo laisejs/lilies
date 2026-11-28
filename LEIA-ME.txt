@@ -37,3 +37,29 @@ Não modifica as regras do Firestore, o serviço de push nem as credenciais.
 V6.4 — Edite foto (URL ou galeria) e bandeira em Editar perfil.
 A foto da galeria usa a integração ImgBB existente no site real; a prévia é local.
 Nenhuma mudança nas regras do Firebase ou nas variáveis Netlify.
+
+V6.5 — Pôsteres fixados lado a lado no celular, cartões e publicações
+com a cor do autor. Histórico do clube no fim da aba Clube, em ordem
+decrescente, com leitura de publicações e chats por episódio. Usa os
+documentos mensais existentes em liliesClubs; não cria novas coleções.
+A alteração do destaque no mesmo mês continua substituindo o registro
+daquele mês. O histórico não recupera dados excluídos nem congela os
+metadados do catálogo. No histórico, novas publicações e mensagens
+não são oferecidas pela interface. As permissões existentes continuam
+valendo para ações realizadas em outras partes do site.
+
+V6.6 — Seis abas do perfil em ícones no celular, nomes no desktop,
+banner sem inscrição e textos de interface reduzidos. Nenhuma alteração
+nas regras do Firebase ou nas variáveis Netlify.
+
+V6.7 — Música fixada opcional abaixo dos pôsteres no perfil.
+Em Editar perfil, cole o link completo da faixa do Spotify; o app aceita
+links de faixa open.spotify.com, inclusive de incorporação, ou URI spotify:track.
+Links curtos, playlists, álbuns e HTML arbitrário não são aceitos. O app salva
+somente o identificador da faixa (profileSpotifyTrack). Para remover, deixe
+o campo vazio e salve. O player oficial de 152px só carrega ao tocar; em
+contêineres menores que 280px abre a faixa no Spotify. A reprodução depende
+do Spotify, conexão e navegador; pode estar limitada a uma prévia. A música
+não toca automaticamente e o player é recriado ao navegar. Não usa API paga,
+backend adicional ou novas variáveis Netlify. As regras V6 fornecidas
+permitem o campo no documento do próprio usuário.

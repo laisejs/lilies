@@ -1,5 +1,5 @@
 /* Lilies service worker · Atualize o nome do cache a cada nova publicação. */
-const CACHE = 'lilies-studio-v6.4';
+const CACHE = 'lilies-studio-v6.7';
 const FILES = ['./', './index.html', './style.css', './app.js', './install.js', './push-common.js', './notifications.js', './community.js', './community.css', './icons.js', './manifest.json', './assets/lily-mark.svg', './assets/poster-placeholder.svg', './assets/avatar.svg', './assets/flag-none.svg', './assets/flag-lesbian.svg', './assets/flag-bi.svg', './assets/flag-pan.svg', './lesbica.png', './bi.png', './pan.png', './assets/lily-icon-192.png', './assets/lily-icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
