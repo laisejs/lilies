@@ -1,7 +1,7 @@
 /* Lilies service worker · Atualize o nome do cache a cada nova publicação. */
-const CACHE = 'lilies-studio-v7.3';
+const CACHE = 'lilies-studio-v7.3.1';
 const FILES = ['./', './index.html', './style.css', './app.js', './install.js', './push-common.js', './notifications.js', './navigation.js', './community.js', './community.css', './icons.js', './manifest.json', './assets/lily-mark.svg', './assets/poster-placeholder.svg', './assets/avatar.svg', './assets/flag-none.svg', './assets/flag-lesbian.svg', './assets/flag-bi.svg', './assets/flag-pan.svg', './lesbica.png', './bi.png', './pan.png', './assets/lily-icon-192.png', './assets/lily-icon-512.png'];
-const VERSIONED = ['./push-common.js?v=7.3', './notifications.js?v=7.3', './navigation.js?v=7.3', './style.css?v=7.3', './community.css?v=7.3', './community.js?v=7.3', './app.js?v=7.3', './icons.js?v=7.3', './assets/lily-mark.svg?v=7.3', './assets/lily-icon-192.png?v=7.3', './manifest.json?v=7.3'];
+const VERSIONED = ['./push-common.js?v=7.3', './notifications.js?v=7.3', './navigation.js?v=7.3', './style.css?v=7.3.1', './community.css?v=7.3', './community.js?v=7.3', './app.js?v=7.3', './icons.js?v=7.3', './assets/lily-mark.svg?v=7.3', './assets/lily-icon-192.png?v=7.3', './manifest.json?v=7.3'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...FILES,...VERSIONED])));
   self.skipWaiting();
