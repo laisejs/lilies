@@ -1,0 +1,31 @@
+LILIES V7.2 — ALTERAÇÕES OBRIGATÓRIAS NO FIRESTORE
+
+Firebase Console > Firestore Database > Regras. Faça uma cópia das regras atuais.
+NÃO substitua todas as regras: preserve as regras de catálogo, usuários e comunidade.
+
+1. No bloco existente match /usuarios/{userId}/liliesPushSubscriptions/{deviceId},
+   mantenha hasAll com as nove chaves originais. Substitua somente a linha hasOnly por:
+
+    && request.resource.data.prefs.keys().hasOnly(['chat','clubChat','reply','like','film','series','book','club','approval','announcement'])
+
+   No final do mesmo bloco, substitua a linha que termina com prefs.approval is bool; por:
+
+    && request.resource.data.prefs.approval is bool
+    && (!('announcement' in request.resource.data.prefs) || request.resource.data.prefs.announcement is bool);
+
+   A chave nova é opcional para não interromper clientes V7.1 enquanto atualizam.
+   Se preferir, substitua o bloco completo pelo bloco do arquivo regras-push.txt.
+
+2. Dentro de match /databases/{database}/documents, adicione, sem duplicar:
+
+match /liliesAnnouncements/{id} {
+  allow read: if request.auth != null;
+  allow write: if false;
+}
+
+   O Admin SDK escreve pelo servidor, sem depender dessas permissões de cliente.
+   Mantenha liliesPushInternal bloqueado. Verifique que não existe uma regra geral
+   de escrita/leitura pública que também permita acesso a essas coleções.
+
+3. Publique as regras. Não é preciso criar manualmente a coleção: o primeiro aviso
+   será gravado pelo servidor Netlify. Não altere as variáveis de ambiente existentes.

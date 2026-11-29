@@ -111,3 +111,5 @@ HTTPS, permissão e chave VAPID. Nunca publique a chave privada ou os tokens.
 TESTES LOCAIS: npm test executa 5 testes simulados do motor de envio.
 O deploy real, as regras publicadas e a entrega FCM devem ser verificados
 no projeto do usuário. Não foram utilizadas credenciais reais nesta versão.
+
+V7.2: para links diretos e avisos administrativos, siga REGRAS-V7.2.txt e AVISOS-V7.2.txt.

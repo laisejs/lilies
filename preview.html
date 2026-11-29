@@ -21,9 +21,15 @@
     
 </head>
 
-<body class="light-theme">
+<body class="light-theme session-pending">
+<section id="session-splash" role="status" aria-live="polite">
+  <img src="assets/lily-mark.svg?v=7.3" alt="" width="74" height="74">
+  <h1>LILIES</h1><span class="session-wheel" aria-hidden="true"></span>
+  <p id="session-message">Verificando sua sessão…</p>
+  <button id="session-retry" type="button" hidden>Tentar novamente</button>
+</section>
 
-<div id="auth-section">
+<div id="auth-section" style="display:none">
     <div class="split-visual auth-image-side">
         <div class="visual-content">
             <h1>LILIES</h1>
@@ -169,6 +175,7 @@
 <div class="toggle-container"><label for="notif-book-toggle">Novos livros no catálogo</label><label class="switch"><input type="checkbox" id="notif-book-toggle" data-push-kind="book"><span class="slider round"></span></label></div>
 <div class="toggle-container"><label for="notif-club-toggle">Novo destaque mensal</label><label class="switch"><input type="checkbox" id="notif-club-toggle" data-push-kind="club"><span class="slider round"></span></label></div>
 <div class="toggle-container"><label for="notif-approval-toggle">Sugestões aprovadas</label><label class="switch"><input type="checkbox" id="notif-approval-toggle" data-push-kind="approval"><span class="slider round"></span></label></div>
+<div class="toggle-container"><label for="notif-announcement-toggle">Avisos da administração</label><label class="switch"><input type="checkbox" id="notif-announcement-toggle" data-push-kind="announcement"><span class="slider round"></span></label></div>
               <p id="push-status" class="push-status" role="status" aria-live="polite">Demonstração: notificações reais indisponíveis.</p>
 <button type="button" id="push-test" class="social-btn push-test">Enviar notificação de teste</button>
           </div>
@@ -271,8 +278,8 @@
 
         <div class="chat-input-area">
             <!-- BOTÃO DO CLIPE -->
-            <button id="chat-clip-btn" title="Enviar Sticker" style="background: transparent; border: none; color: var(--cor-texto-secundario); cursor: pointer; padding: 5px; display: flex; align-items: center; justify-content: center; transition: 0.2s;">
-                <i data-lucide="paperclip" style="width: 22px;"></i>
+            <button id="chat-clip-btn" title="Enviar sticker" aria-label="Enviar sticker" style="background: transparent; border: none; color: var(--cor-texto-secundario); cursor: pointer; padding: 5px; display: flex; align-items: center; justify-content: center; transition: 0.2s;">
+                <i data-lucide="sticker" style="width: 22px;"></i>
             </button>
             <div class="mention-editor chat-editor"><textarea id="chat-input" rows="1" maxlength="2000" placeholder="Mensagem... use @ para citar"></textarea></div>
             <button id="send-chat-btn" title="Enviar">➤</button>
@@ -506,7 +513,7 @@
 <section id="notification-panel" hidden aria-label="Central de notificações">
 <header class="notice-head"><div><strong>Notificações</strong><small>Neste aparelho</small></div><button id="notification-close" type="button" aria-label="Fechar"><i data-lucide="x"></i></button></header>
 <div id="notification-list" aria-live="polite"></div>
-<div class="notice-actions"><button id="notification-read" type="button">Marcar como lidas</button><button id="notification-clear" type="button">Limpar</button><button id="notification-settings" type="button"><i data-lucide="settings"></i> Configurações</button></div>
+<div class="notice-actions"><button id="notification-announcements" type="button"><i data-lucide="bell"></i> Avisos</button><button id="notification-read" type="button">Marcar como lidas</button><button id="notification-clear" type="button">Limpar</button><button id="notification-settings" type="button"><i data-lucide="settings"></i> Configurações</button></div>
 </section>
       <div id="app-container"><div class="demo-banner">DEMONSTRAÇÃO LOCAL · Dados fictícios · Nenhuma gravação no Firebase <button type="button" onclick="localStorage.removeItem('lilies-v3-demo-1');location.reload()">Reiniciar</button></div>
         <div id="destaque-container" style="display: none;">
@@ -521,9 +528,15 @@
 
   </div>
 
-    <script src="push-common.js"></script>
-<script src="notifications.js"></script>
+    <script src="push-common.js?v=7.3"></script>
+<script src="notifications.js?v=7.3"></script>
 <script src="community.js"></script>
-    <script src="demo-db.js"></script><script src="demo-app.js"></script>
+    <script src="navigation.js?v=7.3"></script><script src="demo-db.js"></script><script src="demo-app.js"></script>
+<script>
+(()=>{
+ const retry=document.getElementById('session-retry');retry.onclick=()=>location.reload();
+ setTimeout(()=>{if(document.body.classList.contains('session-pending')){document.getElementById('session-message').textContent='A conexão está demorando. Você pode tentar novamente.';retry.hidden=false;}},12000);
+})();
+</script>
 </body>
 </html>

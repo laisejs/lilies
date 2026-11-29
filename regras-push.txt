@@ -10,12 +10,18 @@ match /usuarios/{userId}/liliesPushSubscriptions/{deviceId} {
     && request.resource.data.updatedAt is int
     && request.resource.data.prefs is map
     && request.resource.data.prefs.keys().hasAll(['chat','clubChat','reply','like','film','series','book','club','approval'])
-    && request.resource.data.prefs.keys().hasOnly(['chat','clubChat','reply','like','film','series','book','club','approval'])
+    && request.resource.data.prefs.keys().hasOnly(['chat','clubChat','reply','like','film','series','book','club','approval','announcement'])
     && request.resource.data.prefs.chat is bool && request.resource.data.prefs.clubChat is bool
     && request.resource.data.prefs.reply is bool && request.resource.data.prefs.like is bool
     && request.resource.data.prefs.film is bool && request.resource.data.prefs.series is bool
     && request.resource.data.prefs.book is bool && request.resource.data.prefs.club is bool
-    && request.resource.data.prefs.approval is bool;
+    && request.resource.data.prefs.approval is bool
+    && (!('announcement' in request.resource.data.prefs) || request.resource.data.prefs.announcement is bool);
+}
+// V7.2: avisos publicados exclusivamente pelo Firebase Admin SDK na Netlify.
+match /liliesAnnouncements/{id} {
+  allow read: if request.auth != null;
+  allow write: if false;
 }
 match /liliesPushInternal/{id} {
   allow read, write: if false;

@@ -185,3 +185,28 @@ body.light-theme .author-theme {
 
 /* V7 — imagens e stickers em publicações */
 .post-media{margin-top:10px;min-width:0;}.post-media [hidden],.post-attach-drawer[hidden]{display:none!important;}.post-media-image{display:block;max-width:100%;width:fit-content;}.post-media-image img{display:block;max-width:100%;max-height:480px;object-fit:contain;border-radius:10px;}.post-attach-drawer{padding-top:10px;display:grid;gap:9px;}.post-attach-drawer small{font-size:11px;color:var(--muted);}.post-stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(55px,1fr));gap:7px;max-height:190px;overflow:auto;}.post-stickers button{padding:4px;border:1px solid var(--stroke);background:var(--surface);border-radius:8px;cursor:pointer;}.post-stickers img{display:block;width:100%;height:54px;object-fit:contain;}.post-attach-preview .post-media-image img{max-height:150px;}.composer-bottom .attach-toggle{margin-right:auto;min-width:44px;min-height:44px;padding:8px;}.composer-bottom .attach-toggle svg{width:22px;height:22px;}.post-actions{border-top:0;padding-top:0;margin-top:10px;}.post-actions .social-btn.liked{border-color:transparent;box-shadow:none;}.social-post header .social-btn.quiet,.reply-head .social-btn.quiet{min-width:36px;min-height:36px;padding:6px;}.reply-head{display:flex;justify-content:space-between;align-items:center;}.reply-head .social-btn{margin-left:auto;}
+
+/* V7.1 — Anexos independentes, notas e chat do clube. */
+.composer-bottom{flex-wrap:nowrap;justify-content:flex-start;gap:4px;}
+.composer-bottom .attach-toggle,.composer-bottom .sticker-toggle{margin:0;min-width:44px;min-height:44px;padding:8px;flex:0 0 auto;}
+.composer-bottom .attach-toggle svg,.composer-bottom .sticker-toggle svg{width:22px;height:22px;}
+.composer-bottom .social-btn.primary{margin-left:auto;}
+.composer-bottom .social-muted{font-size:11px;min-width:0;white-space:normal;}
+.post-attach-drawer [hidden]{display:none!important;}
+.post-link-options{display:grid;gap:6px;}
+.directory-card small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
+.legacy-stars{color:#d4a23b;font-size:20px;letter-spacing:2px;line-height:1.2;}
+.legacy-stars .empty-stars,.review-unrated{color:var(--muted);}
+.review-unrated{font-size:12px;}
+.club-chat{padding:0;min-width:0;overflow:visible;}
+.club-chat .club-chat-header{min-height:65px;padding:14px 16px;border-bottom:1px solid var(--stroke);}
+.club-chat-header::after{display:none;}
+.club-chat .club-chat-header h3{font-size:19px;margin:0;}
+.club-chat .club-messages{height:355px;min-height:0;padding:16px 12px;gap:14px;overscroll-behavior:contain;}
+.club-chat .chat-msg{gap:8px;}
+.club-chat .chat-bubble-container{max-width:calc(100% - 70px);}
+.club-chat .chat-bubble{margin:0;}
+.club-chat .club-delete-msg{position:static;opacity:1;margin:0;font-size:17px;line-height:1;min-width:25px;min-height:25px;align-self:flex-end;}
+.club-chat .chat-input-area{margin:0;padding:10px;border-radius:0 0 16px 16px;align-items:center;}
+.club-chat .chat-editor{min-width:0;flex:1;}
+.club-chat .club-send-btn{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-contrast);font-size:18px;cursor:pointer;}

@@ -1,1 +1,1 @@
-Lilies Studio V7.0 — navegação, flor original, clube e anexos.
+Lilies Studio V7.3 — navegação nativa, restauração da última tela e abertura de sessão sem exibir o login indevidamente.

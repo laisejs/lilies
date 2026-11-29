@@ -33,6 +33,7 @@
     'bell': '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>',
     'sliders-horizontal': '<path d="M3 6h12M19 6h2M3 12h2M9 12h12M3 18h12M19 18h2"/><circle cx="17" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     'message-circle': '<path d="M20 11.5a8.5 8.5 0 0 1-8.5 8.5 8.7 8.7 0 0 1-4.5-1.3L3 20l1.3-4a8.5 8.5 0 1 1 15.7-4.5Z"/>',
+    'sticker': '<path d="M22 12.5V7a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v10a5 5 0 0 0 5 5h5.5L22 12.5Z"/><path d="M15 22v-5a2 2 0 0 1 2-2h5M8 10h.01M15 10h.01M8 14c1.5 2 4 2.5 6 0"/>',
     'paperclip': '<path d="m21 11.5-8.3 8.3a6 6 0 0 1-8.5-8.5l8.7-8.7a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3"/>',
     'image': '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
     'external-link': '<path d="M13 4h7v7m0-7-9 9M20 13v7H4V4h7"/>',

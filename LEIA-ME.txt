@@ -78,3 +78,40 @@ preservando os caminhos relativos. Não é necessário alterar regras ou
 variáveis de ambiente. Links de páginas comuns, bloqueados ou que não
 retornam imagens aparecem como link; utilize URL direta HTTPS para imagens.
 O navegador pode manter o ícone instalado antigo até atualizar a PWA.
+
+V7.2 — Notificações com destino interno e avisos manuais.
+IMPORTANTE: antes do deploy, siga REGRAS-V7.2.txt (novas permissões pontuais).
+Leia AVISOS-V7.2.txt para usar o painel de avisos e testar os links.
+
+V7.3 — Histórico de navegação e abertura sem piscar o login.
+- O botão Voltar usa as entradas internas da History API: fecha painéis,
+  retorna às abas anteriores e restaura os filtros e a posição vertical.
+- Na abertura, a logo é mostrada enquanto o Firebase confirma a sessão.
+  O login aparece quando não há usuário autenticado. Se houver erro ou
+  demora, a tela mostra a opção Tentar novamente. Não salva credenciais.
+- A última rota navegável é salva localmente, separada por UID. Ao sair
+  da conta pelo menu, o registro local é apagado. Diálogos de edição,
+  confirmação e rascunhos não são recriados após recarga.
+- O destaque pode mudar, mas as prateleiras da home mantêm ordem estável
+  por dia/conta para facilitar o retorno.
+- Links de notificações tentam abrir na janela existente sem recarregar;
+  em clientes antigos ou sem resposta, usam o direcionamento por URL.
+- Nenhuma alteração nas regras V7.2, credenciais ou funções da Netlify.
+- Substitua TODOS os arquivos do ZIP de atualização, incluindo navigation.js.
+- Android/iOS: os gestos do sistema e o encerramento por falta de memória
+  dependem do aparelho; a restauração é uma tentativa, não garantia de
+  recuperar o processo inteiro. Sem rede/dados suficientes pode ser
+  necessário tentar novamente. Se a sessão expirar, o login é necessário.
+
+TESTE DE ACEITAÇÃO (após deploy):
+1. Início > Catálogo > Séries > abra uma obra. Voltar nativo fecha os
+   detalhes; outro Voltar recupera o filtro anterior.
+2. Social > Membros > Perfil > Favoritos. Voltar retorna à aba anterior
+   do perfil, depois aos membros.
+3. Abra chat, sino, menu e confirmação de exclusão; Voltar deve fechar
+   o painel/confirmar somente o cancelamento, nunca apagar conteúdo.
+4. Role o catálogo, abra uma obra e volte: confira a posição.
+5. Com a sessão ativa, feche e abra o aplicativo. Deve aparecer a logo
+   apenas se for necessário carregar; a última rota será recuperada.
+6. Saia pelo menu: login aparece e a navegação salva é apagada.
+7. Toque em uma notificação real recebida e confira o destino e o Voltar.

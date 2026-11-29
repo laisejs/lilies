@@ -1,0 +1,43 @@
+LILIES STUDIO V7.2 — NOTIFICAÇÕES CLICÁVEIS E AVISOS
+
+INSTALAÇÃO
+1. Aplique REGRAS-V7.2.txt no Firestore. Faça backup das regras atuais.
+2. Substitua os arquivos do ZIP de atualização no repositório GitHub (incluindo lib/ e netlify/).
+3. Faça um deploy de produção na Netlify. O build gera public/ automaticamente.
+   As variáveis FIREBASE_SERVICE_ACCOUNT e LILIES_ADMIN_UIDS continuam as mesmas.
+4. Atualize o site/app em cada aparelho. Feche e reabra o app instalado, se necessário.
+   Notificações antigas não têm o destino armazenado e não podem ser recuperadas.
+
+AVISOS MANUAIS
+No site publicado, entre com a conta administrativa que já utiliza o cadastro de obras.
+Sino > Avisos > Publicar aviso. Preencha título e mensagem, confirme e clique em Publicar e notificar.
+O servidor verifica o Firebase ID token e exige UID autorizado em LILIES_ADMIN_UIDS ou custom claim admin.
+O formulário aparece para os administradores reconhecidos pela interface existente.
+Não cole nenhuma chave privada no painel. Não é necessário terminal ou Firebase Blaze.
+O título do aviso pode aparecer na tela de bloqueio; evite dados pessoais.
+O texto integral fica em uma página de leitura no site, visível após login.
+Todos os membros conectados podem consultar os 30 avisos mais recentes pelo sino > Avisos.
+As notificações do sistema são enviadas apenas aos aparelhos que ativaram Avisos da administração.
+Cada membro pode ativar isso em Sino > Configurações. O envio de push é opcional e por aparelho.
+O contador informa aceitações pelo FCM, não confirma que cada pessoa leu ou recebeu efetivamente.
+Não repita um envio com resultado incerto antes de verificar o histórico; pode já ter sido publicado.
+A V7.2 mantém os limites existentes do servidor: 100 eventos por dia, 35 por conta por dia,
+até 200 inscrições examinadas por evento, com intervalo mínimo de 1 minuto entre avisos manuais.
+O aviso é salvo antes de tentar o push. Se houver falha no FCM, ainda estará no histórico.
+
+TESTE DE LINKS
+Use duas contas e habilite as preferências correspondentes no aparelho destinatário.
+Curta/comente uma publicação da outra conta; clique na notificação recebida. Deve abrir a publicação
+(e os comentários, quando for uma resposta). Um post de episódio abre dentro do clube/histórico.
+Cadastre uma obra nova e clique na notificação correspondente. Deve abrir seus detalhes.
+O destaque mensal abre o clube do mês; o chat global abre o chat; o chat do clube abre a sala mensal/episódio.
+Clique também na entrada da central (sino) para testar o mesmo destino.
+Se estiver deslogado, faça login; o endereço mantém o destino até o catálogo carregar.
+O clique na notificação do sistema pode recarregar a janela existente; salve rascunhos antes.
+Os destinos são internos e validados; não há redirecionamento para URLs arbitrárias.
+
+LIMITAÇÕES
+Sem fila de reenvio automático. O push usa FCM + a mesma função Netlify; respeita as cotas gratuitas.
+Se a obra/post foi removido, o aplicativo informa que não está disponível. Se uma sala foi removida,
+o link do clube não recupera dados deletados. Avisos antigos no sino não ganham links retroativamente.
+A entrega em dispositivo real, as credenciais de produção e as regras reais devem ser verificadas após deploy.

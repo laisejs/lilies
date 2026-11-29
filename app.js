@@ -38,7 +38,7 @@ const showError = (error, message = 'Não foi possível concluir a ação.') => 
 };
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc, deleteDoc, onSnapshot, query, orderBy, arrayUnion, where, deleteField } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, addDoc, deleteDoc, onSnapshot, query, orderBy, limit, arrayUnion, where, deleteField } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
    import { getMessaging, getToken, deleteToken, onMessage, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js";
 
     let isAdmin = false;
@@ -81,10 +81,10 @@ function pushError(e){console.warn('[Lilies push]',e);return e?.code==='permissi
 function readyWorker(){return Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Service worker não ativou. Recarregue a página.')),12000))]);}
 async function requestPush(kind,id,extra={}){
  const user=auth.currentUser;if(!user)return null;
- try{const token=await user.getIdToken();const response=await fetch('/.netlify/functions/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kind,id,...extra}),signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('Serviço de envio indisponível ('+response.status+').');return await response.json();}catch(e){console.warn('[Lilies envio]',e.message);if(kind==='test')throw e;return null;}
+ try{const token=await user.getIdToken();const response=await fetch('/.netlify/functions/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({kind,id,...extra}),signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('Serviço de envio indisponível ('+response.status+').');return await response.json();}catch(e){console.warn('[Lilies envio]',e.message);if(kind==='test'||kind==='announcement')throw e;return null;}
 }
 function notifyEvent(kind,id,extra){void requestPush(kind,id,extra);}
-const noticeCenter=window.LiliesNoticeCenter({uid:()=>auth.currentUser?.uid,test:async()=>{try{if(!anyPush(pushPrefs)||!pushRegistered)throw Error('Ative pelo menos uma opção neste aparelho primeiro.');const result=await requestPush('test',pushDeviceId);pushStatus(result?.sent?'Teste enviado. Confira os avisos do navegador.':result?.throttled?'Aguarde um minuto antes de repetir o teste.':'O teste não foi entregue. Confira a inscrição e o servidor.');}catch(e){pushStatus(pushError(e));}}});
+const noticeCenter=window.LiliesNoticeCenter({uid:()=>auth.currentUser?.uid,openNotice:openNoticeDestination,openAnnouncements:()=>showAnnouncements(),test:async()=>{try{if(!anyPush(pushPrefs)||!pushRegistered)throw Error('Ative pelo menos uma opção neste aparelho primeiro.');const result=await requestPush('test',pushDeviceId);pushStatus(result?.sent?'Teste enviado. Confira os avisos do navegador.':result?.throttled?'Aguarde um minuto antes de repetir o teste.':'O teste não foi entregue. Confira a inscrição e o servidor.');}catch(e){pushStatus(pushError(e));}}});
 async function ativarNotificacoesFCM(prefs,ask=false){
  const uid=auth.currentUser?.uid;if(!uid)throw Error('Entre novamente.');
  if(!anyPush(prefs)){await deleteDoc(pushRef(uid));pushRegistered=false;if(messaging)await deleteToken(messaging).catch(()=>{});return;}
@@ -96,7 +96,7 @@ async function ativarNotificacoesFCM(prefs,ask=false){
  const token=await getToken(messaging,{vapidKey:'BOIewRnXdZTIADJylvzoKFIYFCpGIoYAtgaibwugyTQvycRSL1kcpLhQIgJiZ0otT_oPxugxIOmSduTt4x9etr8',serviceWorkerRegistration:registration});
  if(!token||auth.currentUser?.uid!==uid)throw Error('Não foi possível registrar este aparelho.');
  await setDoc(pushRef(uid),{token,prefs,updatedAt:Date.now()});pushRegistered=true;
- if(!messagingListenerReady){messagingListenerReady=true;onMessage(messaging,async payload=>{const d=payload.data||{};if(d.uid!==auth.currentUser?.uid||!window.LiliesPush.messages[d.kind]||(d.kind!=='test'&&!pushPrefs[d.kind]))return;try{if(await window.LiliesPush.record(d)){await registration.showNotification('Lilies',{body:window.LiliesPush.messages[d.kind],icon:'assets/lily-icon-192.png',tag:'lilies-'+d.kind,data:{liliesPush:true}});}}catch(e){console.warn('Aviso:',e);}noticeCenter.draw();});}
+ if(!messagingListenerReady){messagingListenerReady=true;onMessage(messaging,async payload=>{const d=payload.data||{};if(d.uid!==auth.currentUser?.uid||!window.LiliesPush.messages[d.kind]||(d.kind!=='test'&&!pushPrefs[d.kind]))return;try{if(await window.LiliesPush.record(d)){await registration.showNotification(window.LiliesPush.heading(d),window.LiliesPush.options(d,'assets/lily-icon-192.png'));}}catch(e){console.warn('Aviso:',e);}noticeCenter.draw();});}
 }
 async function restorePush(uid){pushBusy=true;pushRegistered=false;pushPrefs=emptyPrefs();paintPush();pushStatus('Verificando este aparelho…');noticeCenter.draw();try{const snap=await getDoc(pushRef(uid));if(auth.currentUser?.uid!==uid)return;if(snap.exists()){const d=snap.data();pushRegistered=true;for(const k of pushKinds)pushPrefs[k]=d.prefs?d.prefs[k]===true:k==='chat'?d.chat===true:['film','series','book'].includes(k)&&d.admin===true;}
  if(anyPush(pushPrefs)){if(typeof Notification==='undefined'||Notification.permission!=='granted'){await deleteDoc(pushRef(uid));pushRegistered=false;pushPrefs=emptyPrefs();pushStatus('Permissão revogada. Ative novamente se desejar.');}else{await ativarNotificacoesFCM(pushPrefs);pushStatus('Aparelho registrado. Use o teste para conferir a entrega.');}}else pushStatus('Escolha os avisos que deseja receber neste aparelho.');
@@ -510,7 +510,12 @@ auth: {
       host.querySelector('[data-home-club]').onclick=()=>community.open('club'); refreshIcons();
     }
 
+let homeGeneration=0;
 async function mostrarTelaInicial() {
+        const generation=++homeGeneration;
+        // Prateleiras estáveis durante o dia para que o Voltar preserve a posição.
+        let randomSeed=2166136261;for(const c of (auth.currentUser?.uid||'')+new Date().toDateString())randomSeed=Math.imul(randomSeed^c.charCodeAt(0),16777619);
+        const homeShuffle=items=>{const copy=[...items];for(let i=copy.length-1;i>0;i--){randomSeed=(Math.imul(randomSeed,1664525)+1013904223)>>>0;const j=Math.floor(randomSeed/4294967296*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
         currentView = 'home';
         currentMenuFilter = 'Todos';
         dom.displayArea.innerHTML = "";
@@ -614,7 +619,7 @@ async function mostrarTelaInicial() {
 
 // Bloco C: Descubra (Filmes que VOCÊ não viu) - AGORA FIXO NO TOPO!
         let descubraHTML = "";
-        const naoAssistidos = shuffleArray(filmes.filter(f => !f.assistido)).slice(0, 10);
+        const naoAssistidos = homeShuffle(filmes.filter(f => !f.assistido)).slice(0, 10);
         if(naoAssistidos.length) {
             // Repare que não jogamos ele na 'secoesDaHome'. Ele fica guardado separado!
             descubraHTML = renderSectionHTML("Descubra", naoAssistidos);
@@ -628,14 +633,14 @@ async function mostrarTelaInicial() {
         const tagsExcluidas = ['Series', 'Filmes', 'Adult'];
         const todasAsTags = Array.from(new Set(filmes.flatMap(f => f.tags))).filter(tag => !tagsExcluidas.includes(tag));
         // A MÁGICA AQUI: O .slice(0, 5) agora sorteia 5 tags diferentes em vez de 3!
-        const tagsAleatorias = shuffleArray(todasAsTags).slice(0, 7); 
+        const tagsAleatorias = homeShuffle(todasAsTags).slice(0, 7); 
         tagsAleatorias.forEach(tag => {
-            const filmesDaTag = shuffleArray(filmes.filter(f => f.tags.includes(tag))).slice(0, 10);
+            const filmesDaTag = homeShuffle(filmes.filter(f => f.tags.includes(tag))).slice(0, 10);
             if(filmesDaTag.length) secoesDaHome.push({ html: renderSectionHTML(tag, filmesDaTag) });
         });
 
         // 2. EMBARALHA AS PRATELEIRAS MÓVEIS E INJETA NA TELA
-        secoesDaHome = shuffleArray(secoesDaHome);
+        secoesDaHome = homeShuffle(secoesDaHome);
         
         // A MÁGICA DO LAYOUT: O HTML começa com Extras (Ranking/Comentários) + Descubra!
         let htmlFinal = extrasHTML + descubraHTML;
@@ -645,7 +650,7 @@ async function mostrarTelaInicial() {
             htmlFinal += secao.html;
         });
         
-        if (currentView !== 'home') return;
+        if (currentView !== 'home'||generation!==homeGeneration) return;
         dom.displayArea.innerHTML = htmlFinal;
         // Cards das prateleiras são serializados como HTML: o clique é tratado por delegação abaixo.
 
@@ -1288,7 +1293,7 @@ function applyAllFilters() {
       setTimeout(() => refreshIcons(), 10);
     }
 
-    function setSearchOpen(open) {
+    function setSearchOpen(open, focus=true) {
         dom.search.wrapper.classList.toggle('show', open);
         dom.header.classList.toggle('search-open', open);
         dom.search.toggleBtn.setAttribute('aria-expanded', String(open));
@@ -1296,8 +1301,8 @@ function applyAllFilters() {
         dom.search.toggleBtn.setAttribute('aria-label', dom.search.toggleBtn.title);
         dom.search.toggleBtn.innerHTML = `<i data-lucide="${open ? 'x' : 'search'}"></i>`;
         refreshIcons();
-        if (open) dom.search.box.focus();
-        else if (dom.search.box.value) { dom.search.box.value = ''; if (currentView === 'grid') applyAllFilters(); }
+        if (open && focus) dom.search.box.focus();
+        else if (!open && dom.search.box.value) { dom.search.box.value = ''; if (currentView === 'grid') applyAllFilters(); }
     }
     function closeFlagDropdown() {
         dom.sideMenu.profileFlagDropdown.classList.remove('show');
@@ -1593,11 +1598,13 @@ if(dom.sideMenu.watchBtn) {
 
 let heroInterval; // Controla a troca de imagens da galeria
 
-window.abrirModal = function(index) {
+let navigationTitleId = "";
+window.abrirModal = function(index, focus=true) {
       fecharChat(); 
       syncFilmesWithUserData();
       const f = filmes[index];
       if (!f) return;
+      navigationTitleId=f.id;
 
 // --- MÁGICA DA GALERIA HBO/NETFLIX (FADE SUAVE + BOTÃO) ---
       const heroEl = document.getElementById('modal-hero');
@@ -1704,7 +1711,7 @@ if (btnEdit && btnDelete) {
       renderCommentsForMovie(f.titulo); 
       
       dom.modal.bg.classList.add("open");
-      dom.modal.closeBtn.focus();
+      if(focus)dom.modal.closeBtn.focus();
     }
 
 function updateModalButtons(index){
@@ -1849,6 +1856,34 @@ document.getElementById('admin-categoria').value = categoriaSelecionada;
       async remove(name,id) { return deleteDoc(doc(db,name,id)); },
       watch(name,field,value,cb,fail) { return onSnapshot(query(collection(db,name),where(field,'==',value)), snap => cb(snap.docs.map(d=>({...d.data(),id:d.id}))), fail); }
     });
+    let noticeCatalogReady=false,noticeOpening=false,announcementGeneration=0,announcementNavigationId="";
+    async function showAnnouncements(id=''){
+      const uid=auth.currentUser?.uid;if(!uid)return false;
+      const generation=++announcementGeneration;announcementNavigationId=id;
+      document.getElementById('lilies-announcements-dialog')?.remove();
+      const dialog=document.createElement('dialog');dialog.id='lilies-announcements-dialog';dialog.className='lilies-announcements-dialog';
+      dialog.innerHTML=`<header><div><small>LILIES</small><h2>Avisos</h2></div><button type="button" data-close aria-label="Fechar">×</button></header><div class="announcement-body"><div class="announcement-content" aria-live="polite">Carregando…</div>${!id&&isAdmin?`<form class="announcement-compose"><h3>Publicar aviso</h3><label>Título<input name="title" maxlength="80" required placeholder="ATUALIZAÇÃO V7"></label><label>Mensagem<textarea name="message" maxlength="3000" rows="6" required placeholder="Escreva as novidades..."></textarea></label><small>O título pode aparecer na tela bloqueada. O aviso fica disponível a todas as pessoas conectadas ao Lilies; o push vai aos aparelhos que ativaram avisos da administração.</small><label class="announcement-confirm"><input type="checkbox" required> Confirmo a publicação para a comunidade.</label><button type="submit" class="social-btn primary">Publicar e notificar</button><p class="announcement-status" role="status"></p></form>`:''}</div>`;
+      document.body.append(dialog);dialog.showModal();dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();});
+      const active=()=>dialog.isConnected&&auth.currentUser?.uid===uid&&generation===announcementGeneration;
+      const content=dialog.querySelector('.announcement-content');
+      const showEntry=(entry)=>{content.replaceChildren();const article=document.createElement('article');article.className='announcement-entry';const title=document.createElement('h2'),time=document.createElement('small'),body=document.createElement('p'),back=document.createElement('button');title.textContent=entry.title;time.textContent=new Date(entry.timestamp).toLocaleString('pt-BR');body.textContent=entry.message;back.type='button';back.textContent='Ver todos os avisos';back.className='social-btn';back.onclick=()=>showAnnouncements();article.append(title,time,body,back);content.append(article);};
+      async function load(){try{if(id){const snap=await getDoc(doc(db,'liliesAnnouncements',id));if(!active())return false;if(!snap.exists()){content.textContent='Este aviso não está mais disponível.';return false;}showEntry(snap.data());}else{const snap=await getDocs(query(collection(db,'liliesAnnouncements'),orderBy('timestamp','desc'),limit(30)));if(!active())return false;content.replaceChildren();if(snap.empty)content.textContent='Nenhum aviso publicado ainda.';for(const item of snap.docs){const entry=item.data(),b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';b.className='announcement-row';t.textContent=entry.title;d.textContent=new Date(entry.timestamp).toLocaleDateString('pt-BR');b.append(t,d);b.onclick=()=>showAnnouncements(item.id);content.append(b);}}return true;}catch(e){if(active())content.textContent='Não foi possível carregar os avisos. Confira a conexão e as novas regras do Firestore.';return false;}}
+      const form=dialog.querySelector('form');if(form){let sending=false;let attemptId='';form.onsubmit=async e=>{e.preventDefault();if(sending||!active())return;sending=true;const b=form.querySelector('[type=submit]'),status=form.querySelector('.announcement-status');b.disabled=true;status.textContent='Publicando…';try{attemptId ||= crypto.randomUUID();const result=await requestPush('announcement',attemptId,{title:form.elements.title.value,message:form.elements.message.value});if(!active())return;if(result?.published){status.textContent=result.deliveryUnknown?'Aviso publicado. Não foi possível confirmar a entrega do push.':`Aviso publicado. ${result.sent||0} aparelho(s) aceito(s) pelo FCM; ${result.failed||0} falha(s).`;form.reset();attemptId='';await load();}else if(result?.throttled){status.textContent='Limite de envio atingido. Aguarde pelo menos um minuto ou a renovação da cota diária.';}else status.textContent='Envio não confirmado. Consulte o histórico antes de repetir.';}catch(e){if(active())status.textContent=e.message+' Confira o histórico antes de repetir.';}finally{sending=false;b.disabled=false;}};form.addEventListener('input',()=>{if(!sending)attemptId='';});}
+      return await load();
+    }
+    async function openNoticeDestination(data){
+      const r=window.LiliesPush.route(data),uid=auth.currentUser?.uid;if(!r||!uid)return false;
+      try{if(dom.sideMenu.menu.classList.contains('open'))closeSideMenu();if(dom.chat.sidebar.classList.contains('open'))fecharChat();if(dom.modal.bg.classList.contains('open'))fecharModal();
+        if(r.destination==='announcement'){await showAnnouncements(r.refId);return true;}
+        let found=false;if(r.destination==='chat'){abrirChat();found=true;}else if(r.destination==='title'){const i=filmes.findIndex(f=>f.id===r.refId);if(i>=0){abrirModal(i);found=true;}}else if(r.destination==='post'){found=await community.openPostNotice(r.refId,r.showReplies);}else if(r.destination==='club'){found=await community.openClubNotice(r.refId,r.episode);}
+        if(!found&&auth.currentUser?.uid===uid)await customAlert('Este conteúdo foi removido ou não está disponível no momento.');return found;
+      }catch(e){console.error('Lilies: abrir notificação',e);if(auth.currentUser?.uid===uid)await customAlert('Não foi possível abrir o conteúdo. Confira a conexão.');return false;}
+    }
+    async function consumeNoticeURL(){if(!sessionReady||!noticeCatalogReady||!auth.currentUser||noticeOpening)return;const r=window.LiliesPush.fromURL(location.href);if(!r)return;noticeOpening=true;try{const u=new URL(location.href);for(const k of ['notice','id','episode','replies'])u.searchParams.delete(k);history.replaceState(history.state,'',u.href);await openNoticeDestination(r);}finally{noticeOpening=false;}}
+    navigator.serviceWorker?.addEventListener('message',e=>{
+      if(e.data?.type!=='lilies-open-notice')return;
+      try{const u=new URL(e.data.url,location.href);if(u.origin!==location.origin)return;const r=window.LiliesPush.fromURL(u.href);if(!r)return;if(sessionReady&&auth.currentUser)void openNoticeDestination(r);else history.replaceState(history.state,'',u.href);e.ports?.[0]?.postMessage('ok');}catch{}
+    });
     function mostrarAmigos() { return community.open(); }
     async function openPersonProfile(uid) {
       if (!uid || !auth.currentUser) return;
@@ -1876,13 +1911,13 @@ document.getElementById('admin-categoria').value = categoriaSelecionada;
     placeSearch(); searchMedia.addEventListener('change',placeSearch);
     function init() {
     dom.auth.section.style.display = "none";
-    if (uiInitialized) { dom.main.style.display = 'block'; syncFilmesWithUserData(); updateWatchedCounters(); popularTags(); mostrarTelaInicial(); dom.chat.floatingBtn.style.display = "flex"; return; }
+    if (uiInitialized) { dom.main.style.display = 'block'; syncFilmesWithUserData(); updateWatchedCounters(); popularTags(); currentView='home'; dom.chat.floatingBtn.style.display = "flex"; return; }
     uiInitialized = true;
       dom.main.style.display = "block";
       syncFilmesWithUserData();
       updateWatchedCounters(); 
       popularTags();
-      mostrarTelaInicial();
+      currentView='home';
       
       
       if(auth.currentUser) dom.chat.floatingBtn.style.display = 'flex';
@@ -2155,7 +2190,7 @@ try {
               // 👉 DESLIZAR PARA A DIREITA
               if (isMenuOpen) {
                   closeSideMenu(); // Fecha o menu (empurra de volta para a direita)
-              } else if (!isChatOpen && !isModalOpen && touchStartX < 80) {
+              } else if (!isChatOpen && !isModalOpen && touchStartX >= 28 && touchStartX < 80) {
                   // Abre o Chat (Se puxar a partir da borda esquerda)
                   abrirChat();
               }
@@ -2165,7 +2200,7 @@ try {
                   fecharChat(); // Fecha o chat (empurra de volta para a esquerda)
               } else if (isModalOpen) {
                   fecharModal(); // Fecha os detalhes do filme (empurra para a esquerda)
-              } else if (!isMenuOpen && touchStartX > window.innerWidth - 80) {
+              } else if (!isMenuOpen && touchStartX > window.innerWidth - 80 && touchStartX <= window.innerWidth - 28) {
                   // Abre o Menu (Se puxar a partir da borda direita)
                   openSideMenu();
               }
@@ -2399,7 +2434,102 @@ document.body.classList.add('light-theme');
     };
     // Permissão solicitada apenas quando a pessoa ativa as notificações nas configurações.
 
+    // V7.3 — rotas da UI; o Firebase permanece como única fonte de autenticação.
+    const byId=id=>document.getElementById(id);
+    const navLayers=()=>{
+      const a=[];const add=(kind,id='')=>a.push({kind,id});
+      const open=id=>byId(id)?.classList.contains('open');
+      const shown=id=>{const el=byId(id);return el&&el.style.display!==''&&el.style.display!=='none';};
+      if(dom.search.wrapper.classList.contains('show'))add('search');
+      if(dom.tags.dropdownContent.classList.contains('show'))add('tags');
+      if(open('side-menu'))add('menu');
+      if(open('side-menu')&&dom.sideMenu.profileFlagDropdown.classList.contains('show'))add('flag');
+      if(open('chat-sidebar')){add('chat');if(shown('chat-sticker-drawer'))add('stickers');}
+      if(open('modal-bg')&&navigationTitleId)add('title',navigationTitleId);
+      if(!byId('notification-panel').hidden)add('notices');
+      for(const [id,kind] of [['modal-settings-bg','settings'],['modal-admin-bg','admin'],['modal-tags-admin-bg','adminTags'],['modal-profile-pic-bg','photo']])if(shown(id))add(kind);
+      if(byId('ios-install-guide')?.open)add('install');
+      const socialDialog=document.querySelector('dialog.social-dialog[open]');if(socialDialog)add('socialDialog',socialDialog.querySelector('form')?.dataset.form||'');
+      if(byId('lilies-announcements-dialog')?.open)add('announcement',announcementNavigationId);
+      if(shown('custom-modal-bg'))add('confirm');
+      return a;
+    };
+    const navHome=()=>({page:{view:'home'},layers:[],scroll:0,detailScroll:0});
+    function captureNavigation(){
+      let page={view:currentView};
+      if(currentView==='grid')page={view:'grid',menu:currentMenuFilter,base:currentBaseFilter,tags:[...activeTags].sort(),dynamic:dynamicFilter?{...dynamicFilter}:null,search:dom.search.box.value};
+      else if(currentView==='amigos')page={view:'amigos',social:community.navigationState()};
+      return {page,layers:navLayers(),scroll:Math.max(0,window.scrollY||0),detailScroll:dom.modal.bg.classList.contains('open')?dom.modal.content.scrollTop:0};
+    }
+    function closeNavLayer(l){switch(l.kind){
+      case 'confirm':{const cancel=byId('custom-modal-cancel');if(cancel.style.display!=='none')cancel.click();else byId('custom-modal-confirm').click();break;}
+      case 'announcement':byId('lilies-announcements-dialog')?.close();break;
+      case 'socialDialog':document.querySelector('dialog.social-dialog[open]')?.close();break;
+      case 'install':byId('ios-install-guide')?.close();break;
+      case 'photo':byId('modal-profile-pic-bg').style.display='none';break;
+      case 'adminTags':byId('modal-tags-admin-bg').style.display='none';break;
+      case 'admin':byId('modal-admin-bg').style.display='none';break;
+      case 'settings':byId('modal-settings-bg').style.display='none';break;
+      case 'notices':noticeCenter.close();break;
+      case 'title':fecharModal();break;
+      case 'stickers':byId('chat-sticker-drawer').style.display='none';break;
+      case 'chat':fecharChat();byId('chat-sticker-drawer').style.display='none';break;
+      case 'flag':closeFlagDropdown();break;
+      case 'menu':closeSideMenu();break;
+      case 'tags':dom.tags.dropdownContent.classList.remove('show');break;
+      case 'search':setSearchOpen(false,false);break;
+    }}
+    const sameNav=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    async function restoreNavigation(route,valid){
+      if(!route?.page||!Array.isArray(route.layers)||!valid())return;
+      const target=route.page;
+      // Fecha somente as sobreposições que não pertencem ao destino, de cima para baixo.
+      for(const layer of navLayers().reverse())if(!route.layers.some(l=>sameNav(l,layer)))closeNavLayer(layer);
+      if(!valid())return;
+      if(!sameNav(captureNavigation().page,target)){
+        if(target.view==='grid'){
+          currentView='grid';currentMenuFilter=['Todos','Favoritos','Assistidos','Lidos','Lista'].includes(target.menu)?target.menu:'Todos';currentBaseFilter=['Todos','Series','Filmes','Livros'].includes(target.base)?target.base:'Todos';activeTags=new Set(Array.isArray(target.tags)?target.tags.filter(t=>typeof t==='string').slice(0,100):[]);dynamicFilter=target.dynamic&&['ano','pais','plataforma','elenco'].includes(target.dynamic.type)&&typeof target.dynamic.value==='string'?target.dynamic:null;
+          dom.search.box.value=typeof target.search==='string'?target.search:'';
+          if(['Assistidos','Lidos'].includes(currentMenuFilter))byId('watched-counter').style.display='block';else ocultarContador();applyAllFilters();
+        }else if(target.view==='amigos')await community.restoreNavigation(target.social);
+        else if(target.view==='ajuda')mostrarAjuda();
+        else if(target.view==='aprovacoes'&&isAdmin)await mostrarAprovacoes();
+        else{dom.search.box.value='';ocultarContador();await mostrarTelaInicial();}
+      }
+      if(!valid())return;
+      // Diálogos de edição/confirmação não são recriados; apenas conteúdo e painéis não destrutivos.
+      for(const l of route.layers){if(navLayers().some(x=>sameNav(x,l)))continue;switch(l.kind){
+        case 'search':setSearchOpen(true,false);break;
+        case 'tags':dom.tags.dropdownContent.classList.add('show');break;
+        case 'menu':openSideMenu();break;
+        case 'flag':byId('flag-trigger').click();break;
+        case 'chat':abrirChat();break;
+        case 'stickers':byId('chat-clip-btn').click();break;
+        case 'title':{const i=filmes.findIndex(f=>f.id===l.id);if(i>=0)abrirModal(i,false);break;}
+        case 'notices':byId('notification-bell').click();break;
+        case 'settings':byId('modal-settings-bg').style.display='flex';break;
+        case 'announcement':await showAnnouncements(l.id||'');break;
+        default:break;
+      }if(!valid())return;}
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if(!valid())return;window.scrollTo({top:Math.max(0,Number(route.scroll)||0),behavior:'instant'});
+      if(dom.modal.bg.classList.contains('open'))dom.modal.content.scrollTop=Math.max(0,Number(route.detailScroll)||0);
+    }
+    const navigation=window.LiliesNavigation({capture:captureNavigation,restore:restoreNavigation,home:navHome});
+    let sessionGeneration=0,sessionUID='',sessionReady=false,loggedOut=false;
+    function sessionPending(message='Verificando sua sessão…'){
+      document.body.classList.add('session-pending');byId('session-message').textContent=message;byId('session-retry').hidden=true;
+    }
+    function sessionDone(){document.body.classList.remove('session-pending');}
+    function sessionError(error){console.error('Lilies: iniciar sessão',error);sessionPending('Não foi possível carregar a biblioteca. Verifique a conexão e tente novamente.');byId('session-retry').hidden=false;}
     onAuthStateChanged(auth, async (user) => {
+        if(user&&sessionUID===user.uid&&sessionReady)return;
+        const run=++sessionGeneration;
+        const valid=()=>run===sessionGeneration&&auth.currentUser?.uid===user?.uid;
+        if(sessionUID&&sessionUID!==user?.uid){navigation.stop(true);for(const l of navLayers().reverse())closeNavLayer(l);community.reset();}
+        sessionUID=user?.uid||'';sessionReady=false;
+        if(user)sessionPending('Carregando sua biblioteca…');
+        try {
         if (user) {
             userDocRef = doc(db, "usuarios", user.uid); // A MÁGICA DE VOLTA: Diz quem é a pessoa logada
             
@@ -2527,6 +2657,7 @@ const modalProfile = document.getElementById('modal-profile-pic-bg');
         } // listeners de perfil são cadastrados uma vez.
 
 const docSnap = await getDoc(userDocRef);
+        if(!valid())return;
         if (docSnap.exists()) {
           userData = normalizeUserData(docSnap.data());
           if (!userData.comentarios) userData.comentarios = []; 
@@ -2545,6 +2676,7 @@ const docSnap = await getDoc(userDocRef);
         } else {
           userData = baseUserData();
           await setDoc(userDocRef, userData);
+          if(!valid())return;
           dom.sideMenu.visibilityToggle.checked = false;
           updateProfileFlag('');
         }
@@ -2611,10 +2743,12 @@ function initChatListener() {
 
         // A MÁGICA: Diz para o ecrã de login desaparecer e a biblioteca abrir!
 // O MOTOR DO CATÁLOGO: Puxa os filmes em tempo real e dispara notificações
-        let isInitialCatalogLoad = true;
+        let isInitialCatalogLoad = true;noticeCatalogReady=false;
 
         if (unsubscribeCatalog) unsubscribeCatalog();
-        unsubscribeCatalog = onSnapshot(collection(db, "filmes"), (snapshot) => {
+        unsubscribeCatalog = onSnapshot(collection(db, "filmes"), async (snapshot) => {
+            if(!valid())return;
+            try {
             // Atualiza o catálogo
             filmes = [];
             snapshot.forEach((doc) => {
@@ -2624,12 +2758,14 @@ function initChatListener() {
             
             popularTags();
             updateWatchedCounters();
-            if (currentView === 'home') mostrarTelaInicial();
-            else if (currentView === 'grid') applyAllFilters();
-
-            // Proteção para não disparar 100 notificações ao abrir o site
-            isInitialCatalogLoad = false;
-        });
+            if(isInitialCatalogLoad){
+              isInitialCatalogLoad=false;noticeCatalogReady=true;
+              syncFilmesWithUserData();await mostrarTelaInicial();if(!valid())return;
+              await navigation.start(user.uid,{ignoreSaved:loggedOut||!!window.LiliesPush.fromURL(location.href)});if(!valid())return;
+              sessionReady=true;loggedOut=false;sessionDone();void consumeNoticeURL();
+            }else if(currentView==='home')void mostrarTelaInicial();else if(currentView==='grid')applyAllFilters();
+            }catch(error){if(valid()&&!sessionReady)sessionError(error);else console.warn(error);}
+        },error=>{if(valid()&&!sessionReady)sessionError(error);else console.warn(error);});
         // A MÁGICA: Diz para o ecrã de login desaparecer e a biblioteca abrir!
         init();
         initChatListener();
@@ -2641,7 +2777,9 @@ function initChatListener() {
         restorePush(user.uid);
 
       } else {
-        pushPrefs=emptyPrefs();pushRegistered=false;pushBusy=false;paintPush();noticeCenter.close();noticeCenter.draw();
+        navigation.stop(true);loggedOut=true;
+        for(const l of navLayers().reverse())closeNavLayer(l);
+        noticeCatalogReady=false;announcementGeneration++;document.getElementById('lilies-announcements-dialog')?.remove();pushPrefs=emptyPrefs();pushRegistered=false;pushBusy=false;paintPush();noticeCenter.close();noticeCenter.draw();
         community.reset();
         if (unsubscribeCatalog) { unsubscribeCatalog(); unsubscribeCatalog = null; }
         if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
@@ -2661,8 +2799,10 @@ function initChatListener() {
         document.getElementById('btn-add-filme').style.display = 'none';
         dom.auth.section.style.display = 'flex';
         dom.main.style.display = 'none';
+        sessionDone();
       }
-    }); // FECHA O onAuthStateChanged
+      } catch(error){if(valid())sessionError(error);}
+    },error=>sessionError(error)); // FECHA O onAuthStateChanged
 
 // Instalação PWA gerenciada por install.js.
 
