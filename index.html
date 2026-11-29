@@ -5,15 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LILIES</title>
   <meta name="theme-color" content="#244d3c">
-  <meta name="description" content="Explore filmes, séries e livros sáficos, guarde seus favoritos e compartilhe histórias no Lilies.">
+  <meta name="description" content="Sua biblioteca de conteúdo sáfico">
+  <meta property="og:title" content="LILIES">
+  <meta property="og:description" content="Sua biblioteca de conteúdo sáfico">
+  <meta name="twitter:description" content="Sua biblioteca de conteúdo sáfico">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="icons.js"></script>
+  <script src="icons.js?v=7"></script>
   <script defer src="install.js"></script>
-  <link rel="icon" type="image/svg+xml" href="assets/lily-mark.svg">
-  <link rel="apple-touch-icon" href="assets/lily-icon-192.png">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="community.css">
-  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/lily-mark.svg?v=7">
+  <link rel="apple-touch-icon" href="assets/lily-icon-192.png?v=7">
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="community.css?v=7">
+  <link rel="manifest" href="manifest.json?v=7">
   
     <script>
     if ('serviceWorker' in navigator) {
@@ -135,7 +138,7 @@
     <button class="menu-nav-button" id="btn-instalar-app" type="button" hidden>
           <i data-lucide="download" class="menu-icon"></i> <span class="install-label">Instalar app</span>
       </button>
-      <button class="menu-nav-button" id="show-amigos-btn"><i data-lucide="users" class="menu-icon"></i> Social</button>
+      <button class="menu-nav-button" id="btn-add-filme" style="display:none;"><i data-lucide="plus" class="menu-icon"></i> Adicionar título</button>
       <button class="menu-nav-button" id="show-favorites-btn"><i data-lucide="heart" class="menu-icon"></i> Favoritos</button>
       <button class="menu-nav-button" id="show-watched-btn"><i data-lucide="play" class="menu-icon"></i> Assistidos</button>
       <button class="menu-nav-button" id="show-lidos-btn"><i data-lucide="book-marked" class="menu-icon"></i> Lidos</button>
@@ -469,7 +472,7 @@
       <header class="main-header" id="main-header">
         <div class="header-left">
           <button type="button" class="brand-lockup" id="home-brand" aria-label="Voltar para a página inicial">
-            <img id="main-title" src="assets/lily-mark.svg" alt="" width="40" height="40">
+            <img id="main-title" src="assets/lily-mark.svg?v=7" alt="" width="40" height="40">
             <span class="brand-type"><strong>LILIES</strong></span>
           </button>
 <div id="search-wrapper" role="search">
@@ -477,7 +480,12 @@
                 <input type="text" id="search-box" placeholder="Buscar no catálogo..." aria-label="Buscar no catálogo" />
             </div>
         </div>
-        <div class="header-center">
+        <nav class="main-pages" aria-label="Navegação principal">
+          <button type="button" id="nav-home" aria-label="Início" title="Início" aria-current="page"><i data-lucide="house"></i></button>
+          <button type="button" id="nav-catalog">Catálogo</button>
+          <button type="button" id="show-amigos-btn">Social</button>
+        </nav>
+        <div class="header-center" hidden>
             <div id="fixed-tags-container">
             </div>
             <div id="dropdown-container">
@@ -494,12 +502,13 @@
             <button id="search-toggle" type="button" aria-expanded="false" title="Buscar" aria-label="Buscar">
 <i data-lucide="search"></i>
             </button>
-<button id="btn-add-filme" class="floating-add-btn" title="Sugerir título" aria-label="Sugerir um título" style="display: none;"><i data-lucide="plus"></i></button>
+
 
 
 <button id="notification-bell" type="button" title="Notificações" aria-label="Notificações" aria-expanded="false" aria-controls="notification-panel"><i data-lucide="bell"></i><span id="notification-count" hidden></span></button>
 <button id="hamburger-menu" title="Abrir menu" aria-label="Abrir menu"><i data-lucide="align-justify"></i></button>
         </div>
+        <div id="filter-summary" class="filter-summary" aria-live="polite" hidden></div>
       </header>
 <button id="floating-chat-btn" class="floating-chat-btn" title="Chat Global" aria-label="Abrir chat global" style="display: none;">
 <i data-lucide="message-circle"></i>
@@ -526,7 +535,7 @@
 
     <script src="push-common.js"></script>
 <script src="notifications.js"></script>
-<script src="community.js"></script>
-    <script type="module" src="app.js"></script>
+<script src="community.js?v=7"></script>
+    <script type="module" src="app.js?v=7"></script>
 </body>
 </html>

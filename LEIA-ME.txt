@@ -57,9 +57,24 @@ Em Editar perfil, cole o link completo da faixa do Spotify; o app aceita
 links de faixa open.spotify.com, inclusive de incorporação, ou URI spotify:track.
 Links curtos, playlists, álbuns e HTML arbitrário não são aceitos. O app salva
 somente o identificador da faixa (profileSpotifyTrack). Para remover, deixe
-o campo vazio e salve. O player oficial de 152px só carrega ao tocar; em
-contêineres menores que 280px abre a faixa no Spotify. A reprodução depende
+o campo vazio e salve. O player oficial de 152px é exibido diretamente no perfil, com carregamento
+quando próximo da área visível. O link Spotify permanece como alternativa.
+O iframe se conecta ao Spotify sem enviar o endereço da página como referenciador.
+A reprodução depende
 do Spotify, conexão e navegador; pode estar limitada a uma prévia. A música
 não toca automaticamente e o player é recriado ao navegar. Não usa API paga,
 backend adicional ou novas variáveis Netlify. As regras V6 fornecidas
 permitem o campo no documento do próprio usuário.
+
+V6.8 — Player Spotify exibido sem botão intermediário. Sem reprodução
+automática, sem alterações nas regras ou variáveis de ambiente.
+
+V7.0 — Navegação principal Início / Catálogo / Social, flor original no
+quadrado verde, destaque do clube na home, filtros combináveis nas listas,
+postagens com imagem/GIF ou stickers salvos, exclusão em pop-up compacto,
+Spotify direto e descrição de compartilhamento atualizada.
+Atualização a partir da V6.8: substitua os arquivos do ZIP de atualização
+preservando os caminhos relativos. Não é necessário alterar regras ou
+variáveis de ambiente. Links de páginas comuns, bloqueados ou que não
+retornam imagens aparecem como link; utilize URL direta HTTPS para imagens.
+O navegador pode manter o ícone instalado antigo até atualizar a PWA.

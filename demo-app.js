@@ -257,6 +257,7 @@ auth: {
     let currentMenuFilter = 'Todos';
     let activeTags = new Set();
     let currentView = 'home';
+    let dynamicFilter = null;
     let userDocRef;
     const baseUserData = () => ({ favoritos: [], assistidos: [], quero: [], estrelas: {}, comentarios: [], bandeira: '', foto: 'assets/avatar.svg', apelido: 'Novo Usuário', isPublic: false, notificacoes: { chat: false, admin: false }, stickers: [] });
     let userData = baseUserData();
@@ -391,7 +392,7 @@ auth: {
                     const count = user[type];
                     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
                     const pic = user.foto || 'assets/avatar.svg';
-                    const flag = user.bandeira ? `<img src="${imageAttr(user.bandeira)}" class="podium-flag">` : '';
+                    const flag = user.bandeira ? `<img src="${imageAttr(({"lesbica.png":"assets/flag-lesbian.svg","bi.png":"assets/flag-bi.svg","pan.png":"assets/flag-pan.svg"})[user.bandeira]||user.bandeira)}" class="podium-flag" alt="Bandeira">` : '';
                     const borderClass = user.bandeira ? 'has-border' : '';
                     const label = type === 'countAssistidos' ? 'assistidos' : 'lidos';
                     return `
@@ -472,6 +473,16 @@ auth: {
         }
     };
 
+    async function loadHomeClub() {
+      const host=document.getElementById('home-club-container'); if(!host)return;
+      const key=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit'}).format(new Date()).replace(/\//g,'-');
+      let club=null; try {const snap=await getDoc(doc(db,'liliesClubs',key)); if(snap.exists())club=snap.data();}catch(e){console.warn('Clube do mês:',e);}
+      if(!host.isConnected||currentView!=='home')return;
+      const f=filmes.find(x=>x.id===club?.titleId);
+      host.innerHTML=`<section class="home-club-card"><div class="home-club-copy"><span class="social-eyebrow">${escapeHTML(new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',month:'long',year:'numeric'}).format(new Date()))}</span><h2>Clube do mês</h2><strong>${escapeHTML(f?.titulo||'Próximo destaque')}</strong><p>${f?'Uma obra para assistir e discutir em comunidade.':'Acompanhe a próxima escolha da comunidade.'}</p><button type="button" class="social-btn primary" data-home-club>Visitar clube <i data-lucide="chevron-right"></i></button></div>${f?`<img src="${imageAttr(f.imagem)}" alt="${escapeHTML(f.titulo)}" loading="lazy" onerror="this.onerror=null;this.src='assets/poster-placeholder.svg'">`:''}</section>`;
+      host.querySelector('[data-home-club]').onclick=()=>community.open('club'); refreshIcons();
+    }
+
 async function mostrarTelaInicial() {
         currentView = 'home';
         currentMenuFilter = 'Todos';
@@ -486,6 +497,7 @@ async function mostrarTelaInicial() {
         // 1. GERAÇÃO DOS BLOCOS DE CONTEÚDO
         // Bloco A: Pódio e Comentários (FIXOS NO TOPO, NÃO VÃO PRO SORTEIO)
         const extrasHTML = `
+            <div id="home-club-container"></div>
             <div id="home-ranking-container"></div>
             <div id="home-comments-container"></div>
         `;
@@ -612,7 +624,8 @@ async function mostrarTelaInicial() {
 
 
         // 3. PÓS-PROCESSAMENTO
-        carregarExtrasHome(); 
+        carregarExtrasHome();
+        loadHomeClub(); 
 
         setTimeout(() => {
             document.querySelectorAll('.linha-horizontal').forEach(linha => {
@@ -640,7 +653,7 @@ async function mostrarTelaInicial() {
 
     function mostrarAjuda() {
         resetPageScroll();
-        currentView = 'ajuda';
+        currentView = 'ajuda'; updateTagUI();
         dom.destaque.style.display = 'none';
         dom.displayArea.innerHTML = '';
         dom.displayArea.className = 'ajuda-wrapper';
@@ -683,7 +696,7 @@ async function mostrarTelaInicial() {
     }
 async function mostrarAprovacoes() {
         if (!isAdmin) return;
-        currentView = 'aprovacoes';
+        currentView = 'aprovacoes'; updateTagUI();
         dom.destaque.style.display = 'none';
         ocultarContador();
         
@@ -1072,12 +1085,9 @@ function formatScreentimeText(screentime) {
       const card = document.createElement('article');
       card.className = `card-base ${type === 'grid' ? 'card' : 'card-mini'}${type === 'home' ? ' home-poster' : ''}`;
       card.dataset.filmeId = filme.id || '';
-      const category = filme.tags?.includes('Livros') ? 'Livro' : filme.tags?.includes('Series') ? 'Série' : 'Filme';
-      const categoryIcon = category === 'Livro' ? 'book-open' : category === 'Série' ? 'tv-2' : 'film';
       card.innerHTML = `
         <div class="card-image-wrapper">
           <img loading="lazy" src="${imageAttr(filme.imagem)}" alt="Capa de ${escapeHTML(filme.titulo)}" onerror="this.onerror=null;this.src='assets/poster-placeholder.svg'">
-          ${type === 'home' ? '' : `<span class="card-type"><i data-lucide="${categoryIcon}"></i>${category}</span>`}
         </div>
         ${type === 'home' ? '' : `<div class="card-content">
           <h3>${escapeHTML(filme.titulo)}</h3>
@@ -1106,24 +1116,19 @@ function formatScreentimeText(screentime) {
     function handleBaseFilterClick(tagId) {
         resetPageScroll();
         currentBaseFilter = tagId;
-        currentMenuFilter = 'Todos';
-        activeTags.clear();
+        if(tagId==='Todos'){activeTags.clear();dynamicFilter=null;}
         currentView = 'grid';
-        ocultarContador();
         applyAllFilters();
     }
 
     function toggleTagFilter(tagText) {
         resetPageScroll();
-        currentBaseFilter = 'Todos';
-        currentMenuFilter = 'Todos';
         if (activeTags.has(tagText)) {
             activeTags.delete(tagText);
         } else {
             activeTags.add(tagText);
         }
         currentView = 'grid';
-        ocultarContador();
         applyAllFilters();
     }
 function popularTags() {
@@ -1140,7 +1145,8 @@ function popularTags() {
             el.type = "button";
             el.className = "tag base-tag";
             el.dataset.filter = tagInfo.id;
-            el.innerHTML = `<i data-lucide="${tagInfo.icon}" class="header-base-icon" style="width: 16px; height: 16px;"></i><span class="base-tag-text">${tagInfo.label}</span>`;
+            el.setAttribute("aria-label",tagInfo.label); el.title=tagInfo.label;
+            el.innerHTML = `<i data-lucide="${tagInfo.icon}" class="header-base-icon" style="width: 16px; height: 16px;"></i>${tagInfo.id==='Todos'?'':`<span class="base-tag-text">${tagInfo.label}</span>`}`;
             el.onclick = () => handleBaseFilterClick(tagInfo.id);
             dom.tags.fixedContainer.appendChild(el);
         });
@@ -1163,6 +1169,15 @@ function popularTags() {
     }
 
     function updateTagUI() {
+        const grid=currentView==='grid';
+        document.querySelector('.header-center').hidden=!grid;
+        const summary=document.getElementById('filter-summary');summary.hidden=!grid;
+        const labels={Todos:'Todos',Series:'Séries',Filmes:'Filmes',Livros:'Livros'};
+        const parts=[currentMenuFilter==='Todos'?'':currentMenuFilter,labels[currentBaseFilter],...activeTags,dynamicFilter?dynamicFilter.type+': '+dynamicFilter.value:'',dom.search.box.value.trim()?'Busca: '+dom.search.box.value.trim():''].filter(Boolean);
+        summary.textContent='Exibindo por: '+parts.join(' · ');
+        const page=currentView==='home'?'nav-home':currentView==='amigos'?'show-amigos-btn':grid&&currentMenuFilter==='Todos'?'nav-catalog':'';
+        document.querySelectorAll('.main-pages button').forEach(b=>{if(b.id===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+        if(!grid)dom.tags.dropdownContent.classList.remove('show');
         dom.tags.fixedContainer.querySelectorAll('.base-tag').forEach(el => {
             const selected = currentView === 'grid' && el.dataset.filter === currentBaseFilter;
             el.classList.toggle('active', selected);
@@ -1213,6 +1228,7 @@ function applyAllFilters() {
           });
       }
 
+      if(dynamicFilter){const {type,value}=dynamicFilter; filteredList=filteredList.filter(f=>{const v=f[type];return (Array.isArray(v)?v:String(v||'').split(/\s*[\/,]\s*/)).some(x=>String(x).trim()===value);});}
       const searchTerm = dom.search.box.value.toLowerCase().trim();
       if (searchTerm) {
           filteredList = filteredList.filter(f => {
@@ -1260,6 +1276,7 @@ function applyAllFilters() {
     }
 
     function resetFilters() {
+        dynamicFilter=null;
         currentBaseFilter = 'Todos';
         activeTags.clear();
         updateTagUI();
@@ -1428,7 +1445,7 @@ async function adicionarComentario(titulo) {
                     div.className = 'comment-bubble';
                     
                     const isOwner = c.uid === auth.currentUser.uid;
-                    const deleteBtnHtml = isOwner ? `<button class="delete-comment-btn" title="Excluir">🗑️</button>` : '';
+                    const deleteBtnHtml = isOwner ? `<button class="delete-comment-btn" title="Excluir" aria-label="Excluir comentário">×</button>` : '';
 
                     div.innerHTML = `
                         <button type="button" class="avatar-link" data-profile-uid="${escapeHTML(c.uid || "")}" aria-label="Abrir perfil"><img src="${imageAttr(c.foto, "assets/avatar.svg")}" class="comment-pic" alt=""></button>
@@ -1482,7 +1499,7 @@ async function adicionarComentario(titulo) {
 // Função global para clicar no número e abrir a lista
     window.abrirListaMenu = function(lista) {
         resetPageScroll();
-        currentMenuFilter = lista;
+        currentMenuFilter = lista; dynamicFilter=null; dom.search.box.value=''; setSearchOpen(false);
         currentBaseFilter = 'Todos'; // Reseta o topo
         activeTags.clear();
         currentView = 'grid';
@@ -1536,32 +1553,8 @@ if(dom.sideMenu.watchBtn) {
     }
 
     function handleDynamicFilterClick(type, value) {
-        fecharModal();
-        resetPageScroll();
-        resetFilters();
-        dom.search.box.value = '';
-
-        const filteredList = filmes.filter(filme => {
-            const propertyValue = filme[type];
-            if (!propertyValue) return false;
-
-            if (Array.isArray(propertyValue)) {
-                return propertyValue.map(item => item.trim()).includes(value);
-            }
-            
-            const values = String(propertyValue).split(/\s*[\/,]\s*/).map(item => item.trim());
-            return values.includes(value);
-        });
-        
-        mostrarFilmesGrid(filteredList);
-        
-        const title = document.createElement('h2');
-        title.className = 'section-title dynamic-title';
-        let typeDisplay = type.charAt(0).toUpperCase() + type.slice(1);
-        title.textContent = `Exibindo por ${typeDisplay}: ${value}`;
-        
-        dom.displayArea.prepend(title);
-        ocultarContador();
+        fecharModal(); resetPageScroll(); currentMenuFilter='Todos'; resetFilters(); dom.search.box.value='';
+        dynamicFilter={type,value}; ocultarContador(); applyAllFilters();
     }
 
 let heroInterval; // Controla a troca de imagens da galeria
@@ -1808,7 +1801,7 @@ document.getElementById('admin-categoria').value = categoriaSelecionada;
       films: () => filmes, me: () => ({...userData, uid: auth.currentUser?.uid}), admin: () => isAdmin,
       active: () => currentView === 'amigos' && !!auth.currentUser,
       openTitle: id => { const index = filmes.findIndex(f => f.id === id); if (index >= 0) abrirModal(index); },
-      go: () => { resetPageScroll(); activeTags.clear(); currentView = 'amigos'; dom.destaque.style.display = 'none'; ocultarContador(); updateTagUI(); },
+      go: () => { resetPageScroll(); activeTags.clear(); currentView = 'amigos'; dynamicFilter=null; dom.destaque.style.display = 'none'; ocultarContador(); updateTagUI(); },
       scrollTop: resetPageScroll,
       root: dom.displayArea, escape: escapeHTML, safeURL, icons: refreshIcons,
       alert: (m) => customAlert(m), confirm: (m) => customConfirm(m),
@@ -2064,10 +2057,13 @@ try {
       });
 
       dom.search.box.addEventListener("input", () => {
-          if (currentView !== 'grid') { resetPageScroll(); currentBaseFilter = 'Todos'; currentMenuFilter = 'Todos'; activeTags.clear(); ocultarContador(); }
+          if (currentView !== 'grid') { resetPageScroll(); currentBaseFilter = 'Todos'; currentMenuFilter = 'Todos'; activeTags.clear(); dynamicFilter=null; ocultarContador(); }
           applyAllFilters();
       });
-      document.getElementById('home-brand')?.addEventListener('click', () => { resetPageScroll(); setSearchOpen(false); dom.search.box.value = ''; ocultarContador(); mostrarTelaInicial(); });
+      const openHome=()=>{resetPageScroll();dom.search.box.value='';setSearchOpen(false);ocultarContador();mostrarTelaInicial();};
+      document.getElementById('home-brand')?.addEventListener('click',openHome);
+      document.getElementById('nav-home').addEventListener('click',openHome);
+      document.getElementById('nav-catalog').addEventListener('click',()=>{resetPageScroll();dom.search.box.value='';setSearchOpen(false);currentMenuFilter='Todos';currentView='grid';resetFilters();ocultarContador();applyAllFilters();});
 
       dom.modal.info.addEventListener('click', e => {
         if (e.target.classList.contains('clickable-filter')) {
@@ -2152,13 +2148,6 @@ try {
       dom.tags.dropdownBtn.onclick = (e) => {
           e.stopPropagation();
           const wasOpen = dom.tags.dropdownContent.classList.contains('show');
-          if (!wasOpen) {
-              if (currentView !== 'grid' || currentBaseFilter !== 'Todos' || currentMenuFilter !== 'Todos') {
-                  resetPageScroll();
-                  currentBaseFilter = 'Todos'; currentMenuFilter = 'Todos'; activeTags.clear();
-                  ocultarContador(); applyAllFilters();
-              }
-          }
           dom.tags.dropdownContent.classList.toggle('show', !wasOpen);
       };
       
@@ -2193,7 +2182,7 @@ try {
       
 const createSideMenuFilterHandler = (statusText) => () => {
         resetPageScroll();
-        currentMenuFilter = statusText;
+        currentMenuFilter = statusText; dynamicFilter=null; dom.search.box.value=''; setSearchOpen(false);
         currentBaseFilter = 'Todos'; // Reseta o topo para mesclar certinho
         activeTags.clear();
         currentView = 'grid';
@@ -2212,7 +2201,7 @@ const createSideMenuFilterHandler = (statusText) => () => {
       dom.sideMenu.lidosBtn.onclick = createSideMenuFilterHandler('Lidos');
       dom.sideMenu.wantBtn.onclick = createSideMenuFilterHandler('Lista');
       dom.sideMenu.amigosBtn.onclick = () => {
-          mostrarAmigos();
+          dom.search.box.value="";setSearchOpen(false);mostrarAmigos();
           closeSideMenu();
       };
       dom.sideMenu.aprovacoesBtn.onclick = () => {

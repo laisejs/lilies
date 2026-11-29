@@ -689,3 +689,32 @@ body:has(#chat-sidebar.open) #floating-chat-btn,body:has(#modal-bg.open) #floati
   .header-right { gap:3px; }
   #search-toggle,#hamburger-menu,#notification-bell,.header-right .floating-add-btn { width:40px;height:40px; }
 }
+
+/* V7 — duas linhas principais, filtros exclusivos da biblioteca */
+.main-header,.main-header.search-open{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand actions' 'pages pages' 'filters filters' 'summary summary';gap:0 16px;min-height:0;padding:12px clamp(12px,4.2vw,72px) 0;align-items:center;}
+.header-left{grid-area:brand;min-width:0;gap:14px;}
+.header-right{grid-area:actions;justify-self:end;margin:0;}
+.main-pages{grid-area:pages;display:flex;align-items:stretch;justify-content:flex-end;gap:20px;margin-top:5px;}
+.main-pages button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;min-height:43px;padding:0 9px;cursor:pointer;display:grid;place-items:center;}
+.main-pages button[aria-current=page]{border-bottom-color:var(--accent);color:var(--accent);}
+.main-pages svg{width:23px;height:23px;}
+.header-center{grid-area:filters;display:flex;width:100%;padding:8px 0 0;margin:0;gap:7px;min-width:0;overflow:visible;flex-wrap:wrap;border-top:1px solid var(--stroke);}
+.header-center[hidden],.filter-summary[hidden]{display:none!important;}
+#fixed-tags-container{gap:4px;}
+#selected-tags-container{flex-wrap:wrap;min-width:0;}
+#active-filters-separator{display:none!important;}
+#tag-dropdown-content{position:absolute;top:100%;left:50%;transform:translateX(-50%);max-height:55dvh;}
+.filter-summary{grid-area:summary;font-size:12px;color:var(--muted);padding:6px 0 10px;overflow-wrap:anywhere;}
+.tag[data-filter=Todos]{min-width:38px;padding-inline:8px;}
+.card-type{display:none!important;}
+#btn-add-filme.menu-nav-button{position:static;width:100%;height:auto;aspect-ratio:auto;background:transparent;color:var(--ink);box-shadow:none;justify-content:flex-start;}
+.podium-flag{object-fit:cover;object-position:center;aspect-ratio:1;box-sizing:border-box;background:var(--surface-2);}
+#custom-modal-bg{padding:16px!important;}
+#custom-modal-bg .admin-modal-content{width:min(350px,100%);max-width:350px;min-height:0;max-height:calc(100dvh - 32px);border-radius:16px;padding:25px!important;}
+.comment-header .delete-comment-btn{margin-left:auto;font-size:24px;line-height:1;min-width:32px;min-height:32px;}
+.home-club-card{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 25px;margin:0 0 25px;border:1px solid var(--stroke);border-radius:16px;background:var(--surface);color:var(--ink);}
+.home-club-card h2{font-family:var(--font-head);font-size:25px;margin:4px 0 10px;}.home-club-card strong{font-size:18px;}.home-club-card p{font-size:13px;color:var(--muted);margin:6px 0 14px;}.home-club-card>img{width:94px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;flex-shrink:0;}.home-club-copy{min-width:0;overflow-wrap:anywhere;}
+@media(min-width:1051px){.main-header.search-open .brand-lockup{display:flex;}#search-wrapper.show{width:min(290px,35vw);}.main-header .header-center{justify-content:flex-end;}}
+@media(max-width:1050px){.main-header.search-open .header-left{flex:initial;}.main-header.search-open .header-right{margin:0;}.main-header .header-center{justify-content:flex-start;}}
+@media(max-width:540px){.main-header,.main-header.search-open{padding:10px 10px 0;gap:0 5px;}.main-pages{gap:16px;margin-top:3px;}.main-pages button{min-height:40px;font-size:15px;padding:0 8px;}.header-center{gap:4px;padding-top:6px;}.header-center .tag,#tag-dropdown-btn{padding:6px 6px;min-height:34px;font-size:11px;gap:3px;}.header-center .tag svg,#tag-dropdown-btn svg{width:15px;height:15px;}.header-center #fixed-tags-container{gap:1px;}.header-center #dropdown-container{margin-left:auto;}#tag-dropdown-btn svg:last-child{display:none;}#selected-tags-container{flex-basis:100%;}#selected-tags-container:empty{display:none;} .home-club-card{padding:14px;gap:12px;}.home-club-card h2{font-size:21px;}.home-club-card>img{width:76px;}.filter-summary{font-size:11px;}}
+@media(max-width:360px){.header-center .tag,#tag-dropdown-btn{padding-inline:4px;}.header-center .tag svg{width:14px;height:14px;}.header-center .tag[data-filter=Todos]{min-width:30px;}}

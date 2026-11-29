@@ -169,18 +169,19 @@ body.light-theme .author-theme {
   .profile-tabs .social-btn:focus-visible { outline:2px solid var(--profile-accent); outline-offset:2px; }
 }
 
-/* V6.7 — música fixada, carregada sob demanda para evitar rastreamento automático. */
+/* V6.8 — player visível no perfil, com carregamento lazy. */
 .profile-music {padding:0 24px 16px;min-width:0;}
 .profile-music-card {padding:10px 12px;background:var(--surface-2);border:1px solid var(--stroke);border-radius:12px;min-width:0;}
 .profile-music-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
 .profile-music-link {display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-size:12px;text-decoration:none;}
 .profile-music-link svg {width:14px;height:14px;}
 .profile-music-player {min-width:0;}
-.profile-music-player .music-load {width:100%;justify-content:center;min-height:44px;background:var(--surface-3);color:var(--ink);}
-.profile-music-player small {display:block;color:var(--muted);text-align:center;font-size:11px;margin-top:5px;}
 .profile-music-player iframe {display:block;width:100%;height:152px;border:0;border-radius:10px;}
 @media(max-width:767px){
   .profile-music {padding:0 5px 10px;}
   .profile-music-card {padding:7px 5px;}
   .profile-music-heading {padding:0 3px;}
 }
+
+/* V7 — imagens e stickers em publicações */
+.post-media{margin-top:10px;min-width:0;}.post-media [hidden],.post-attach-drawer[hidden]{display:none!important;}.post-media-image{display:block;max-width:100%;width:fit-content;}.post-media-image img{display:block;max-width:100%;max-height:480px;object-fit:contain;border-radius:10px;}.post-attach-drawer{padding-top:10px;display:grid;gap:9px;}.post-attach-drawer small{font-size:11px;color:var(--muted);}.post-stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(55px,1fr));gap:7px;max-height:190px;overflow:auto;}.post-stickers button{padding:4px;border:1px solid var(--stroke);background:var(--surface);border-radius:8px;cursor:pointer;}.post-stickers img{display:block;width:100%;height:54px;object-fit:contain;}.post-attach-preview .post-media-image img{max-height:150px;}.composer-bottom .attach-toggle{margin-right:auto;min-width:44px;min-height:44px;padding:8px;}.composer-bottom .attach-toggle svg{width:22px;height:22px;}.post-actions{border-top:0;padding-top:0;margin-top:10px;}.post-actions .social-btn.liked{border-color:transparent;box-shadow:none;}.social-post header .social-btn.quiet,.reply-head .social-btn.quiet{min-width:36px;min-height:36px;padding:6px;}.reply-head{display:flex;justify-content:space-between;align-items:center;}.reply-head .social-btn{margin-left:auto;}

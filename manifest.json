@@ -1,7 +1,7 @@
 {
   "name": "Lilies",
   "short_name": "Lilies",
-  "description": "A sua biblioteca pessoal de conteúdo sáfico.",
+  "description": "Sua biblioteca de conteúdo sáfico",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#101c16",

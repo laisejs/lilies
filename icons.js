@@ -1,6 +1,7 @@
 /* Lilies · ícones locais leves. Sem dependência de CDN. */
 (() => {
   const shapes = {
+    'house': '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
     'heart': '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>',
     'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
     'menu': '<path d="M4 6h16M4 12h16M4 18h16"/>',
