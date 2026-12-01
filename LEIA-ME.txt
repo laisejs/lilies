@@ -115,3 +115,9 @@ TESTE DE ACEITAÇÃO (após deploy):
    apenas se for necessário carregar; a última rota será recuperada.
 6. Saia pelo menu: login aparece e a navegação salva é apagada.
 7. Toque em uma notificação real recebida e confira o destino e o Voltar.
+
+V7.4 — respostas no chat (global e clube), avaliações e banner.
+ANTES DO DEPLOY: veja REGRAS-V7.4.txt. Atualize as duas permissões de criação de mensagens para aceitar replyTo, opcional. Não é necessário migrar registros.
+No chat, deslize a mensagem para a direita ou toque na seta de resposta; o X cancela. Toque na citação para voltar à mensagem original se disponível. O conteúdo não é copiado para o banco, só o ID da mensagem; se excluída, aparece como indisponível.
+O editor do perfil aceita banner da galeria (ImgBB, mesma integração da foto) ou URL, com prévia e remoção. Imagens de até 15 MB, reduzidas a JPEG com até 1200 px no lado maior. HEIC depende do navegador.
+As avaliações novas são guardadas no comentário; anteriores usam a nota atual da obra como fallback, pois não há nota histórica registrada.

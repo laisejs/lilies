@@ -1,0 +1,12 @@
+LILIES V7.4 — alteração necessária antes do deploy
+Faça backup das regras atuais e mantenha os UIDs administrativos que você configurou.
+Nos blocos match /mensagens/{messageId} e match /liliesClubMessages/{id},
+adicione 'replyTo' à lista keys().hasOnly([...]) da permissão allow create.
+Logo após a linha da lista (antes das outras condições), inclua:
+        request.resource.data.get('replyTo', '') is string &&
+        request.resource.data.get('replyTo', '').size() <= 1500 &&
+As mensagens antigas continuam válidas; o novo campo é opcional.
+A alternativa REGRAS-COMPLETAS-V7.4.txt usa as regras completas da V7.3
+anteriormente fornecidas, com os dois campos acrescentados. Se usar esse arquivo,
+substitua os placeholders pelos UIDs administrativos reais e preserve qualquer
+personalização que tenha feito no Firebase. Não altere as variáveis da Netlify.

@@ -27,7 +27,8 @@ service cloud.firestore {
     match /mensagens/{messageId} {
       allow read: if liliesSigned();
       allow create: if liliesOwner(request.resource.data) &&
-        request.resource.data.keys().hasOnly(['uid','nome','foto','bandeira','texto','mentions','imagem','timestamp']) &&
+        request.resource.data.keys().hasOnly(['uid','nome','foto','bandeira','texto','mentions','imagem','timestamp','replyTo']) &&
+        request.resource.data.get('replyTo', '') is string && request.resource.data.get('replyTo', '').size() <= 1500 &&
         request.resource.data.nome is string && request.resource.data.nome.size() <= 120 &&
         request.resource.data.texto is string && request.resource.data.texto.size() <= 10000 &&
         request.resource.data.timestamp is int &&
@@ -91,7 +92,8 @@ service cloud.firestore {
     match /liliesClubMessages/{id} {
       allow read: if liliesSigned();
       allow create: if liliesOwner(request.resource.data) &&
-        request.resource.data.keys().hasOnly(['uid','nome','timestamp','text','mentions','month','titleId','episode','room']) &&
+        request.resource.data.keys().hasOnly(['uid','nome','timestamp','text','mentions','month','titleId','episode','room','replyTo']) &&
+        request.resource.data.get('replyTo', '') is string && request.resource.data.get('replyTo', '').size() <= 1500 &&
         liliesText(request.resource.data, 2000) && request.resource.data.month is string &&
         request.resource.data.month.matches('[0-9]{4}-[0-9]{2}') &&
         request.resource.data.titleId is string && request.resource.data.episode is string &&

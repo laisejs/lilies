@@ -12,14 +12,14 @@ const safeURL = (value, fallback = 'assets/poster-placeholder.svg') => {
   return fallback;
 };
 // A foto é redimensionada antes de salvar; a prévia não envia nada a serviços externos.
-async function uploadProfilePhoto(file) {
+async function uploadProfilePhoto(file, maxDimension=250) {
   const fail=message=>Object.assign(new Error(message),{userMessage:message});
   if(!file.type.startsWith('image/') || file.size>15*1024*1024) throw fail('Escolha uma imagem de até 15 MB.');
   const objectURL=URL.createObjectURL(file);
   let blob;
   try {
     const image=new Image(); image.src=objectURL; await image.decode();
-    const ratio=Math.min(1,250/Math.max(image.naturalWidth,image.naturalHeight));
+    const ratio=Math.min(1,maxDimension/Math.max(image.naturalWidth,image.naturalHeight));
     const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
     const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
     blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(fail('Não foi possível converter a imagem.')),'image/jpeg',0.8));
@@ -298,6 +298,7 @@ auth: {
     };
 
     let chatMessages = [];
+    const chatReplies = LiliesChatReply.bind(dom.chat.messagesContainer, dom.chat.input.closest(".chat-input-area"), () => chatMessages);
     let lastReadChatTime = parseInt(localStorage.getItem('saficos_last_read_chat')) || 0;
     let unsubscribeChat = null;
 
@@ -881,6 +882,7 @@ function updateChatBadge() {
         if (!texto) return;
         
         const mentions = community.mentions(dom.chat.input);
+        const replyTo = chatReplies.id();
         dom.chat.sendBtn.disabled = true;
         try {
             const sentRef=await addDoc(collection(db, "mensagens"), {
@@ -888,11 +890,12 @@ function updateChatBadge() {
                 nome: userData.apelido || "Anônimo",
                 foto: userData.foto || "assets/avatar.svg",
                 bandeira: userData.bandeira || "",
-                texto: texto, mentions,
+                texto: texto, mentions, ...(replyTo ? {replyTo} : {}),
                 timestamp: Date.now()
             });
             notifyEvent("chat",sentRef.id);
             community.clearEditor(dom.chat.input);
+            chatReplies.sent(replyTo);
         } catch(e) { showError(e, "Não foi possível enviar a mensagem."); } finally { dom.chat.sendBtn.disabled = false; }
     }
 
@@ -926,7 +929,7 @@ function updateChatBadge() {
             : '';
 
         const html = `
-            <div class="${bubbleClass}" id="msg-${m.id}">
+            <div class="${bubbleClass}" id="msg-${escapeHTML(m.id)}" data-chat-id="${escapeHTML(m.id)}">
                 <div class="chat-user-profile">
                     <div class="chat-pic-wrapper">
                         <button type="button" class="avatar-link" data-profile-uid="${escapeHTML(m.uid || "")}" aria-label="Abrir perfil"><img src="${imageAttr(m.foto, "assets/avatar.svg")}" class="chat-pic ${borderClass}" alt=""></button>
@@ -936,9 +939,10 @@ function updateChatBadge() {
                 </div>
                 
                 <div class="chat-bubble-container" ${actionHtml}>
+                    ${chatReplies.quote(m)}
                     ${bubbleContent}
                     ${community.mentionHTML(m.mentions || [])}
-                    <div class="chat-time">${timeStr}</div>
+                    <div class="chat-message-meta"><span class="chat-time">${timeStr}</span>${LiliesChatReply.button()}</div>
                     ${deleteBtnHtml}
                 </div>
             </div>
@@ -1026,6 +1030,7 @@ function updateChatBadge() {
                     if (travaDeToqueLongo) return; // Ignora o clique se estava segurando
                     
                     stickerDrawer.style.display = 'none';
+                    const replyTo = chatReplies.id();
                     try {
                         const sentRef=await addDoc(collection(db, "mensagens"), {
                             uid: auth.currentUser.uid,
@@ -1033,10 +1038,11 @@ function updateChatBadge() {
                             foto: userData.foto,
                             bandeira: userData.bandeira || "",
                             texto: "", 
-                            imagem: url, 
+                            imagem: url, ...(replyTo ? {replyTo} : {}),
                             timestamp: Date.now()
                         });
                         notifyEvent("chat",sentRef.id);
+                        chatReplies.sent(replyTo);
                     } catch(err) { console.error(err); }
                 };
                 
@@ -1065,6 +1071,7 @@ function updateChatBadge() {
     function renderChatMessages() {
         dom.chat.messagesContainer.innerHTML = '';
         chatMessages.forEach(m => renderSingleChatMessage(m));
+        chatReplies.refresh();
         if (dom.chat.sidebar.classList.contains('open')) {
             dom.chat.messagesContainer.scrollTop = dom.chat.messagesContainer.scrollHeight;
         }
@@ -1112,10 +1119,11 @@ function formatScreentimeText(screentime) {
     }
 
     function createStarsHTML(rating) {
-        if (!rating || rating === 0) return '';
+        rating = LiliesChatReply.rating(rating);
+        if (!rating) return '';
         let starsHTML = '';
         for (let i = 1; i <= 5; i++) {
-            starsHTML += `<span class="star ${i <= rating ? 'filled' : ''}">★</span>`;
+            starsHTML += `<span class="star ${i <= rating ? 'filled' : 'empty-star'}">${i <= rating ? '★' : '☆'}</span>`;
         }
         return starsHTML;
     }
@@ -1425,7 +1433,7 @@ async function adicionarComentario(titulo) {
         const texto = dom.modal.commentInput.value.trim();
         if(!texto) return;
         if (!userData.comentarios) userData.comentarios = [];
-        const novoComentario = { filme: titulo, texto: texto, mentions: community.mentions(dom.modal.commentInput), timestamp: Date.now() };
+        const novoComentario = { filme: titulo, rating: LiliesChatReply.rating(userData.estrelas[titulo]), texto: texto, mentions: community.mentions(dom.modal.commentInput), timestamp: Date.now() };
         const nextComments = [...userData.comentarios, novoComentario];
         try {
             await updateDoc(userDocRef, { comentarios: nextComments });
@@ -1450,7 +1458,7 @@ async function adicionarComentario(titulo) {
         try {
             const querySnapshot = await getDocs(query(collection(db, "usuarios"), where("isPublic", "==", true)));
             let todosComentarios = [];
-            if (!userData.isPublic) for (const c of (userData.comentarios || []).filter(c => c.filme === titulo)) todosComentarios.push({uid:auth.currentUser.uid,nome:userData.apelido,foto:userData.foto,texto:c.texto,mentions:c.mentions||[],timestamp:c.timestamp,rating:userData.estrelas[titulo] || 0});
+            if (!userData.isPublic) for (const c of (userData.comentarios || []).filter(c => c.filme === titulo)) todosComentarios.push({uid:auth.currentUser.uid,nome:userData.apelido,foto:userData.foto,texto:c.texto,mentions:c.mentions||[],timestamp:c.timestamp,rating:LiliesChatReply.commentRating(c,userData.estrelas[titulo])});
 
             querySnapshot.forEach(doc => {
                 const data = doc.data();
@@ -1467,7 +1475,7 @@ async function adicionarComentario(titulo) {
                             texto: c.texto,
                             mentions: c.mentions || [],
                             timestamp: c.timestamp,
-                            rating: userRating
+                            rating: LiliesChatReply.commentRating(c,userRating)
                         });
                     });
                 }
@@ -1739,8 +1747,13 @@ dom.modal.wantBtn.classList.toggle('active', f.queroAssistir);
       for (let i = 1; i <= 5; i++) {
         const star = document.createElement('span');
         star.className = 'star';
-        star.innerHTML = '★';
-        if (i <= filme.userRating) star.classList.add('selected');
+        const chosen = i <= LiliesChatReply.rating(filme.userRating);
+        star.textContent = chosen ? '★' : '☆';
+        star.setAttribute('role','button'); star.tabIndex=0;
+        star.setAttribute('aria-label',i+' de 5 estrelas');
+        star.setAttribute('aria-pressed',String(chosen));
+        if (chosen) star.classList.add('selected');
+        star.onkeydown = e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();star.click();}};
         star.onclick = () => setUserRating(filme.titulo, i);
         dom.modal.stars.appendChild(star);
       }
@@ -2710,6 +2723,7 @@ function initChatListener() {
                     chatMessages = chatMessages.filter(msg => msg.id !== change.doc.id);
                     const msgDiv = document.getElementById(`msg-${change.doc.id}`);
                     if (msgDiv) msgDiv.remove();
+                    chatReplies.refresh();
                 }
             });
 
@@ -2792,6 +2806,7 @@ function initChatListener() {
         filmes = [];
         isAdmin = false;
         chatMessages = [];
+        chatReplies.clear();
         isInitialChatLoad = true;
         fecharChat();
         closeSideMenu();

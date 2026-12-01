@@ -1,7 +1,7 @@
 /* Lilies service worker · Atualize o nome do cache a cada nova publicação. */
-const CACHE = 'lilies-studio-v7.3.1';
-const FILES = ['./', './index.html', './style.css', './app.js', './install.js', './push-common.js', './notifications.js', './navigation.js', './community.js', './community.css', './icons.js', './manifest.json', './assets/lily-mark.svg', './assets/poster-placeholder.svg', './assets/avatar.svg', './assets/flag-none.svg', './assets/flag-lesbian.svg', './assets/flag-bi.svg', './assets/flag-pan.svg', './lesbica.png', './bi.png', './pan.png', './assets/lily-icon-192.png', './assets/lily-icon-512.png'];
-const VERSIONED = ['./push-common.js?v=7.3', './notifications.js?v=7.3', './navigation.js?v=7.3', './style.css?v=7.3.1', './community.css?v=7.3', './community.js?v=7.3', './app.js?v=7.3', './icons.js?v=7.3', './assets/lily-mark.svg?v=7.3', './assets/lily-icon-192.png?v=7.3', './manifest.json?v=7.3'];
+const CACHE = 'lilies-studio-v7.4';
+const FILES = ['./', './index.html', './style.css', './app.js', './install.js', './push-common.js', './notifications.js', './navigation.js', './chat-replies.js', './community.js', './community.css', './icons.js', './manifest.json', './assets/lily-mark.svg', './assets/poster-placeholder.svg', './assets/avatar.svg', './assets/flag-none.svg', './assets/flag-lesbian.svg', './assets/flag-bi.svg', './assets/flag-pan.svg', './lesbica.png', './bi.png', './pan.png', './assets/lily-icon-192.png', './assets/lily-icon-512.png'];
+const VERSIONED = ['./push-common.js?v=7.4', './notifications.js?v=7.4', './navigation.js?v=7.4', './chat-replies.js?v=7.4', './style.css?v=7.4', './community.css?v=7.4', './community.js?v=7.4', './app.js?v=7.4', './icons.js?v=7.4', './assets/lily-mark.svg?v=7.4', './assets/lily-icon-192.png?v=7.4', './manifest.json?v=7.4'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([...FILES,...VERSIONED])));
   self.skipWaiting();
@@ -43,7 +43,7 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 try {
-  importScripts('./push-common.js?v=7.3');
+  importScripts('./push-common.js?v=7.4');
   importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js','https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
   firebase.initializeApp({apiKey:'AIzaSyAb2eewnWnHU3xN3Pxio-Hy55SDz_W3zfI',authDomain:'saficos-b5494.firebaseapp.com',projectId:'saficos-b5494',storageBucket:'saficos-b5494.appspot.com',messagingSenderId:'706719668164',appId:'1:706719668164:web:265bbd08b6ad395dbf7691'});
   firebase.messaging().onBackgroundMessage(async payload=>{
